@@ -1,0 +1,44 @@
+# Ortam ve sırlar
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Yerel depolama (yüklenen fotoğraflar)
+backend/yerel_depolama/
+
+# Ham dış kaynak çıktıları (içe aktarıcı yazar)
+backend/veri/ham/
+
+# Node / panel
+node_modules/
+admin/dist/
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/local.properties
+mobile/android/key.properties
+*.jks
+*.keystore
+mobile/ios/Pods/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

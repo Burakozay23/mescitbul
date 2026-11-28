@@ -1,0 +1,62 @@
+"""Uygulama ayarları.
+
+Tüm yapılandırma ortam değişkenlerinden (veya .env dosyasından) okunur.
+Kodda sabit adres, şifre veya anahtar bulunmaz.
+"""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+GELISTIRME_JWT_ANAHTARI = "yalnizca_gelistirme_icin_degistirin"
+
+
+class Ayarlar(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    ortam: Literal["gelistirme", "test", "uretim"] = "gelistirme"
+
+    veritabani_url: str = Field(
+        default="postgresql+psycopg://mescitbul:gelistirme_sifresi_degistirin@localhost:5432/mescitbul",
+    )
+
+    jwt_gizli_anahtar: str = GELISTIRME_JWT_ANAHTARI
+
+    cors_izinli_kaynaklar: str = "http://localhost:5173"
+
+    # GPS doğrulama parametreleri (K9) — kodda değil, burada ayarlanır
+    gps_esik_m: int = Field(default=100, gt=0, le=1000)
+    gps_maks_dogruluk_m: int = Field(default=50, gt=0, le=500)
+    gps_maks_yas_sn: int = Field(default=120, gt=0, le=3600)
+
+    @property
+    def cors_kaynak_listesi(self) -> list[str]:
+        return [k.strip() for k in self.cors_izinli_kaynaklar.split(",") if k.strip()]
+
+    @model_validator(mode="after")
+    def _uretim_guvenligi(self) -> "Ayarlar":
+        """Üretimde zayıf veya örnek JWT anahtarıyla başlamayı engeller."""
+        if self.ortam == "uretim":
+            if (
+                self.jwt_gizli_anahtar == GELISTIRME_JWT_ANAHTARI
+                or len(self.jwt_gizli_anahtar) < 32
+            ):
+                raise ValueError(
+                    "Üretim ortamında JWT_GIZLI_ANAHTAR en az 32 karakterlik "
+                    "rastgele bir değer olmalı."
+                )
+            if any(k.startswith("http://localhost") for k in self.cors_kaynak_listesi):
+                raise ValueError("Üretim ortamında CORS listesinde localhost bulunamaz.")
+        return self
+
+
+@lru_cache
+def ayarlari_getir() -> Ayarlar:
+    return Ayarlar()

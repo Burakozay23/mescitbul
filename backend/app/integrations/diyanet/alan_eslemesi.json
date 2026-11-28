@@ -1,0 +1,22 @@
+{
+  "kaynak": "diyanet_harezmi",
+  "dogrulama": "2026-11-28: Diyanet 'Cami Bilgileri Detay Tablo' başlıkları + 3 caminin 27 değeri birebir karşılaştırıldı",
+  "temel_alanlar": {
+    "dldt-df39cm92adtdcp3": "il",
+    "dldt-3cil5e39rb0eabn": "ilce",
+    "dldt-uof1311e1770ye2": "ad",
+    "dldt-05era6332i1ybd9": "adres"
+  },
+  "ozellikler": {
+    "dldt-40dc7k6905110aw": {"anahtar": "tarihi_cami", "etiket": "Tarihi cami"},
+    "dldt-be25s74k47541qn": {"anahtar": "selatin_cami", "etiket": "Selatin cami"},
+    "dldt-540x5v9e7d33a3a": {"anahtar": "engelli_abdesthanesi", "etiket": "Engelliler için abdest alma yeri"},
+    "dldt-525qom0v7b3b9a1": {"anahtar": "engelli_tuvaleti", "etiket": "Engelliler için tuvalet"},
+    "dldt-dx3bl1oby30m6ax": {"anahtar": "isaret_dili_hutbe", "etiket": "İşaret dili ile hutbe"},
+    "dldt-5b00z91g9a89108": {"anahtar": "tekerlekli_sandalye_girisi", "etiket": "Tekerlekli sandalye ile giriş"},
+    "dldt-0i1jcc8bb43699d": {"anahtar": "sabah_namazi_bulusmasi", "etiket": "Sabah namazı buluşması"},
+    "dldt-451fq955bl73c9p": {"anahtar": "kuran_kursu", "etiket": "Kur'an kursu"},
+    "dldt-hdcj45338w5i2ak": {"anahtar": "kadinlar_bolumu", "etiket": "Kadınlar için namaz alanı"}
+  },
+  "deger_donusumu": {"Evet": true, "Hayır": false}
+}
