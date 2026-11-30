@@ -1,7 +1,8 @@
 """Ortak test ayarları.
 
 Entegrasyon testleri ayrı bir test veritabanı kullanır (geliştirme verisine dokunmaz):
-    TEST_VERITABANI_URL=postgresql+psycopg://mescitbul:...@localhost:5432/mescitbul_test
+    TEST_VERITABANI_URL=postgresql+psycopg://mescitbul:...@127.0.0.1:5432/mescitbul_test
+(localhost yerine 127.0.0.1: Windows'ta localhost önce IPv6'ya gider ve bağlantı takılır.)
 Veritabanına ulaşılamazsa entegrasyon testleri atlanmaz, HATA verir; böylece "testler geçti"
 sanılırken aslında hiç çalışmamış olmaları engellenir. Yalnızca birim testleri için:
     pytest tests/unit
@@ -19,7 +20,7 @@ from sqlalchemy import Engine, create_engine
 BACKEND_KLASORU = Path(__file__).resolve().parent.parent
 
 VARSAYILAN_TEST_URL = (
-    "postgresql+psycopg://mescitbul:gelistirme_sifresi_degistirin@localhost:5432/mescitbul_test"
+    "postgresql+psycopg://mescitbul:gelistirme_sifresi_degistirin@127.0.0.1:5432/mescitbul_test"
 )
 
 

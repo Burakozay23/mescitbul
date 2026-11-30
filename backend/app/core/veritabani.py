@@ -8,6 +8,10 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import ayarlari_getir
 
+# Veritabanına bağlanmak için en fazla bekleme süresi (saniye). Sınır olmazsa, veritabanı
+# kapalıyken Windows bağlantıyı ~130 sn denemeye devam eder; /saglik/hazir 503 yerine donar.
+BAGLANTI_ZAMAN_ASIMI_SN = 5
+
 
 @lru_cache
 def motoru_getir() -> Engine:
@@ -17,6 +21,7 @@ def motoru_getir() -> Engine:
         pool_pre_ping=True,  # kopmuş bağlantıları kullanmadan önce yakalar
         pool_size=5,
         max_overflow=10,
+        connect_args={"connect_timeout": BAGLANTI_ZAMAN_ASIMI_SN},
     )
 
 

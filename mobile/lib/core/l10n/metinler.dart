@@ -10,6 +10,8 @@ abstract final class Metinler {
   static const sekmeProfil = 'Profil';
 
   static const haritaYakinda = 'Harita bir sonraki aşamada eklenecek.';
-  static const namazVakitleriYakinda = 'Namaz vakitleri bir sonraki aşamalarda eklenecek.';
-  static const profilYakinda = 'Giriş ve profil bir sonraki aşamalarda eklenecek.';
+  static const namazVakitleriYakinda =
+      'Namaz vakitleri bir sonraki aşamalarda eklenecek.';
+  static const profilYakinda =
+      'Giriş ve profil bir sonraki aşamalarda eklenecek.';
 }

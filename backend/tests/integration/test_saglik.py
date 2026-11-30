@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.veritabani import oturum_ac
+from app.core.veritabani import BAGLANTI_ZAMAN_ASIMI_SN, oturum_ac
 from app.main import uygulama
 
 pytestmark = pytest.mark.entegrasyon
@@ -43,7 +43,11 @@ def test_hazirlik_veritabani_ve_postgis(istemci: TestClient) -> None:
 def test_hazirlik_veritabani_yokken_503(motor: Engine) -> None:
     from sqlalchemy import create_engine
 
-    bozuk = create_engine("postgresql+psycopg://yok:yok@127.0.0.1:1/yok")
+    # Uygulamanın motoruyla aynı zaman aşımı; yoksa Windows'ta bu test ~130 sn sürer
+    bozuk = create_engine(
+        "postgresql+psycopg://yok:yok@127.0.0.1:1/yok",
+        connect_args={"connect_timeout": BAGLANTI_ZAMAN_ASIMI_SN},
+    )
     fabrika = sessionmaker(bind=bozuk)
 
     def bozuk_oturum() -> Iterator[Session]:

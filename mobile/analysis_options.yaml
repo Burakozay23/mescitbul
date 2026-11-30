@@ -8,6 +8,10 @@ analyzer:
     # Kullanılmayan içe aktarmalar ve değişkenler hata sayılır
     unused_import: error
     unused_local_variable: error
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
 
 linter:
   rules:

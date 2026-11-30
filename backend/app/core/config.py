@@ -24,7 +24,9 @@ class Ayarlar(BaseSettings):
     ortam: Literal["gelistirme", "test", "uretim"] = "gelistirme"
 
     veritabani_url: str = Field(
-        default="postgresql+psycopg://mescitbul:gelistirme_sifresi_degistirin@localhost:5432/mescitbul",
+        # localhost değil 127.0.0.1: Windows localhost'u önce IPv6'ya (::1) çevirir; Docker
+        # portu yalnızca IPv4'te açtığı için bağlantı yanıtsız kalıp uzun süre takılır.
+        default="postgresql+psycopg://mescitbul:gelistirme_sifresi_degistirin@127.0.0.1:5432/mescitbul",
     )
 
     jwt_gizli_anahtar: str = GELISTIRME_JWT_ANAHTARI
