@@ -1,7 +1,7 @@
 // Dosya adı bilinçli olarak widget_test.dart: "flutter create ." bu dosyayı zaten var
 // gördüğü için kendi örnek testiyle değiştirmez.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mescitbul/core/l10n/metinler.dart';

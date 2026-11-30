@@ -1,7 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+// Flutter 3.47+: Material ve Cupertino çevirileri kendi paketlerine taşındı;
+// flutter_localizations'tan yalnızca widget çevirileri alınır.
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/metinler.dart';
 import 'core/router/yonlendirici.dart';

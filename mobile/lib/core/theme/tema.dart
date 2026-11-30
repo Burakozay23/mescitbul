@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tasarım tokenları. Ekranlarda sabit renk veya boşluk değeri yazılmaz; buradan okunur.
 ///

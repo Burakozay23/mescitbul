@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/metinler.dart';
 import '../../../core/widgets/yer_tutucu_ekran.dart';
