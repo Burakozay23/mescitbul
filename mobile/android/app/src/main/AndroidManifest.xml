@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="mescitbul"
+        android:label="MescitBul"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
