@@ -1,7 +1,7 @@
 """Tohum verisi: 81 il, İstanbul ilçeleri, tesis türleri ve özellik tanımları.
 
 Diğer illerin ilçeleri, o iller kapsama alındığında ayrı bir göçle eklenir.
-İlçe sınır geometrileri (OSM) Phase 2'de ayrıca yüklenecek; şimdilik NULL.
+İlçe sınır geometrileri (OSM) ayrıca yüklenecek; şimdilik NULL.
 
 Revizyon: 0002
 Önceki: 0001
@@ -166,8 +166,7 @@ TESIS_TURLERI: list[tuple[str, str]] = [
 ]
 
 # (anahtar, etiket, açıklama, filtrelenebilir_mi)
-# İlk dokuzu Diyanet tablosundaki sütunlardır; eşleme 28.11.2026'da doğrulandı
-# (bkz. docs/data-source-analysis.md §1.0, app/integrations/diyanet/alan_eslemesi.json).
+# İlk dokuzu Diyanet tablosundaki sütunlardır (eşleme: app/integrations/diyanet/alan_eslemesi.json).
 OZELLIKLER: list[tuple[str, str, str, bool]] = [
     ("kadinlar_bolumu", "Kadınlar için namaz alanı", "Kaynak: Diyanet", True),
     ("engelli_abdesthanesi", "Engelliler için abdest alma yeri", "Kaynak: Diyanet", True),

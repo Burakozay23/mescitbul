@@ -33,7 +33,7 @@ class Ayarlar(BaseSettings):
 
     cors_izinli_kaynaklar: str = "http://localhost:5173"
 
-    # GPS doğrulama parametreleri (K9) — kodda değil, burada ayarlanır
+    # GPS doğrulama parametreleri — kodda değil, burada ayarlanır
     gps_esik_m: int = Field(default=100, gt=0, le=1000)
     gps_maks_dogruluk_m: int = Field(default=50, gt=0, le=500)
     gps_maks_yas_sn: int = Field(default=120, gt=0, le=3600)

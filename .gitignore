@@ -36,6 +36,13 @@ mobile/android/key.properties
 *.keystore
 mobile/ios/Pods/
 
+# Proje belgeleri ve harita prototipleri yalnızca yerelde tutulur
+# (depoda yalnızca kökteki README.md bulunur)
+*.md
+!/README.md
+/docs/
+/prototypes/
+
 # IDE
 .idea/
 .vscode/

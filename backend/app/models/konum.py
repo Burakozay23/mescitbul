@@ -109,7 +109,7 @@ class Konum(Taban):
     )
     mahalle: Mapped[str | None] = mapped_column(Text)
     adres: Mapped[str | None] = mapped_column(Text)
-    # Koordinatın tek doğruluk kaynağı. Ayrı enlem/boylam sütunu yok (bkz. database.md §3.5).
+    # Koordinatın tek doğruluk kaynağı. Ayrı enlem/boylam sütunu yok.
     geom: Mapped[object | None] = mapped_column(Geography("POINT", srid=4326, spatial_index=False))
     koordinat_durumu: Mapped[str] = mapped_column(
         Text, nullable=False, server_default=text("'yok'")

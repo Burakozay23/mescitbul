@@ -1,4 +1,4 @@
-// Backend sağlık uç noktası. Tipler şimdilik elle; Phase 6'da OpenAPI şemasından üretilecek.
+// Backend sağlık uç noktası. Tipler şimdilik elle yazıldı; ileride OpenAPI şemasından üretilecek.
 
 export interface HazirlikYaniti {
   durum: 'hazir' | 'hazir_degil'

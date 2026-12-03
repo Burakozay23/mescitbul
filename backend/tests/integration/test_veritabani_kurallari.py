@@ -11,7 +11,7 @@ pytestmark = pytest.mark.entegrasyon
 @pytest.mark.parametrize(
     ("girdi", "beklenen"),
     [
-        ("İSTANBUL Kadıköy", "istanbul kadikoy"),  # development-plan.md kabul ölçütü
+        ("İSTANBUL Kadıköy", "istanbul kadikoy"),
         ("KADIKÖY", "kadikoy"),
         ("kadikoy", "kadikoy"),
         ("IŞIK", "isik"),  # Türkçe I → ı → i

@@ -1,7 +1,5 @@
 """İlk şema: eklentiler, Türkçe normalleştirme fonksiyonu ve tüm tablolar.
 
-Tasarım: docs/database.md
-
 Revizyon: 0001
 Önceki: yok
 Oluşturulma: 2026-11-28

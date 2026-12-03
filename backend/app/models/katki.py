@@ -1,6 +1,6 @@
 """Kullanıcı katkıları: fotoğraflar, konum önerileri ve hata raporları.
 
-Öneriler ayrı bir tabloda tutulur (K5): onaylanmamış veri yayındaki `konumlar` tablosunda
+Öneriler ayrı bir tabloda tutulur: onaylanmamış veri yayındaki `konumlar` tablosunda
 hiç bulunmadığı için herkese açık API'ye sızması yapısal olarak mümkün değildir.
 """
 
@@ -90,7 +90,7 @@ class Fotograf(Taban):
 class _GpsAlanlari:
     """Öneri ve raporlarda ortak GPS doğrulama alanları.
 
-    `cihaz_konumu` karar verildikten sonra saklama süresi dolunca NULL'lanır (K10).
+    `cihaz_konumu` karar verildikten sonra saklama süresi dolunca NULL'lanır.
     """
 
     cihaz_konumu: Mapped[object | None] = mapped_column(

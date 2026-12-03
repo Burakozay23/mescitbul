@@ -1,7 +1,7 @@
 /// Arayüz metinleri.
 ///
-/// Geçici çözüm: Phase 4'te Flutter `gen-l10n` (ARB dosyaları) yapısına taşınacak.
-/// Kural şimdiden geçerli: ekranlarda metin doğrudan yazılmaz, buradan okunur.
+/// İleride Flutter `gen-l10n` (ARB dosyaları) yapısına taşınacak.
+/// Ekranlarda metin doğrudan yazılmaz, buradan okunur.
 abstract final class Metinler {
   static const uygulamaAdi = 'MescitBul';
 

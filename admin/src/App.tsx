@@ -71,7 +71,7 @@ export default function App() {
             <Title order={5}>Altyapı durumu</Title>
             <SunucuDurumu />
             <Text size="sm" c="dimmed">
-              Moderasyon ekranları ve giriş Phase 6'da eklenecek.
+              Moderasyon ekranları ve giriş yakında eklenecek.
             </Text>
           </Stack>
         </Card>
