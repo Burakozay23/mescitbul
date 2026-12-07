@@ -74,6 +74,10 @@ class Konum(Taban):
             "koordinat_durumu <> 'dogrulandi' OR geom IS NOT NULL",
             name="dogrulanmis_koordinat_dolu",
         ),
+        CheckConstraint(
+            "koordinat_guveni IS NULL OR koordinat_guveni BETWEEN 0 AND 100",
+            name="koordinat_guveni_aralik",
+        ),
         # Herkese açık sorgular yalnızca yayındaki kayıtları tarar
         Index(
             "ix_konumlar_geom_herkese_acik",
@@ -115,6 +119,9 @@ class Konum(Taban):
         Text, nullable=False, server_default=text("'yok'")
     )
     koordinat_yontemi: Mapped[str | None] = mapped_column(Text)
+    # 0–100. Otomatik bulunan koordinatın ne kadar güvenilir olduğu (ör. OSM eşleşme puanı).
+    # Haritada gösterme kararı bu puana ve onaylanan eşiğe göre verilir.
+    koordinat_guveni: Mapped[int | None] = mapped_column(SmallInteger)
     kaynak: Mapped[str] = mapped_column(Text, nullable=False)
     dogrulama_durumu: Mapped[str] = mapped_column(
         Text, nullable=False, server_default=text("'dogrulanmadi'")

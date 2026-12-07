@@ -10,7 +10,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.temel import Taban, olusturulma_sutunu, secenek_kisiti, uuid_pk
 
-DIS_KAYNAKLAR = ("diyanet_harezmi", "metromescit")
+# osm: OpenStreetMap ibadet yeri noktaları (koordinat eşleştirmesi için, ODbL lisanslı)
+DIS_KAYNAKLAR = ("diyanet_harezmi", "metromescit", "osm")
 CALISMA_DURUMLARI = ("calisiyor", "tamamlandi", "basarisiz")
 SORUN_TURLERI = (
     "dogrulama_hatasi",

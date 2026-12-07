@@ -1,6 +1,6 @@
 """Tüm modeller burada içe aktarılır; Alembic `Taban.metadata` üzerinden hepsini görür."""
 
-from app.models.bolge import Il, Ilce
+from app.models.bolge import Il, Ilce, Mahalle
 from app.models.denetim import DenetimKaydi
 from app.models.katki import Fotograf, KonumOnerisi, KonumRaporu
 from app.models.kaynak import DisKaynakKaydi, SenkronizasyonCalismasi, SenkronizasyonSorunu
@@ -20,6 +20,7 @@ __all__ = [
     "KonumOzellikDegeri",
     "KonumRaporu",
     "Kullanici",
+    "Mahalle",
     "NamazVaktiOnbellegi",
     "Oturum",
     "OzellikTanimi",

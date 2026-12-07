@@ -38,6 +38,13 @@ class Ayarlar(BaseSettings):
     gps_maks_dogruluk_m: int = Field(default=50, gt=0, le=500)
     gps_maks_yas_sn: int = Field(default=120, gt=0, le=3600)
 
+    # Diyanet içe aktarma kaynağı. Değerler yalnızca yerel .env dosyasında tutulur;
+    # uygulama çalışırken kullanılmaz, yalnızca scripts/import_diyanet.py okur.
+    diyanet_veri_url: str | None = None
+    diyanet_pano_kimligi: str | None = None
+    diyanet_il_filtre_alani: str | None = None
+    diyanet_ilce_filtre_alani: str | None = None
+
     @property
     def cors_kaynak_listesi(self) -> list[str]:
         return [k.strip() for k in self.cors_izinli_kaynaklar.split(",") if k.strip()]

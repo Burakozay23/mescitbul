@@ -26,7 +26,7 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 | 0 | Analiz ve mimari | ✅ Tamamlandı |
 | 0.5 | Harita sağlayıcısı karşılaştırması (Google Maps / Mapbox) | ✅ Tamamlandı — Google Maps seçildi |
 | 1 | Yerel altyapı: veritabanı şeması, API iskeleti, panel ve mobil iskelet | ✅ Tamamlandı |
-| 2 | Veri entegrasyonu (cami ve mescit verilerinin içe aktarılması) | ⏭ Sırada |
+| 2 | Veri entegrasyonu (cami ve mescit verilerinin içe aktarılması) | 🟡 Devam ediyor |
 | 3 | Backend çekirdeği (yakındaki mescitler, arama, kullanıcı işlemleri) | 🗓 Planlandı |
 | 4 | Mobil arayüz: harita ekranı, arama, konum | 🗓 Planlandı |
 | 5 | Kullanıcı özellikleri: giriş, öneri ve hata bildirimi | 🗓 Planlandı |
@@ -41,6 +41,13 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 - Türkçe karakterlere duyarsız arama için `tr_normalize()` SQL fonksiyonu
 - API sağlık uç noktaları (`/api/v1/saglik`, `/api/v1/saglik/hazir`)
 - Yönetim panelinde sunucu durumu göstergesi
+- Dış kaynaktan cami verisi içe aktarma: sayfalı ve nazik indirme, ham verinin saklanması,
+  Türkçe ad normalleştirme, tekrar çalıştırılabilir (çift kayıt üretmez), kullanıcı düzeltmelerini
+  ezmeyen eşitleme ve sorun raporu
+- OpenStreetMap ilçe/mahalle sınırları ve ibadet yeri noktalarıyla koordinat eşleştirmesi
+  (mahalle + ad benzerliği, güven puanı; belirsiz durumda eşleştirme yapılmaz)
+
+Harita verisi: © OpenStreetMap katkıcıları (ODbL).
 - Mobil uygulamada üç sekmeli iskelet: Harita · Namaz Vakitleri · Profil
 - Backend testleri (birim + gerçek PostGIS'e karşı entegrasyon) ve Flutter widget testleri
 
