@@ -1,8 +1,8 @@
-"""Diyanet açık adresini parçalarına ayırır: mahalle, yol, kapı numarası.
+"""Cami listesindeki açık adresi parçalarına ayırır: mahalle, yol, kapı numarası.
 
 Kalıp (7 Aralık 2026, koordinatı bulunamayan 1.768 adresin analizi):
     "<Mahalle> Mahallesi <Yol adı> Sokak|Cadde|Bulvar No: <n> <İlçe> / İstanbul"
-1.644'ünde kapı numarası var. Diyanet "Sokak/Cadde/Bulvar" yazar; OSM'de genellikle
+1.644'ünde kapı numarası var. Liste "Sokak/Cadde/Bulvar" yazar; OSM'de genellikle
 "Sokağı/Caddesi/Bulvarı" kullanılır, bu yüzden iki yazım da üretilir.
 """
 
@@ -14,7 +14,7 @@ from app.core.metin import tr_buyuk
 _BOSLUK = re.compile(r"\s+")
 _MAHALLE = re.compile(r"^(?P<mahalle>.+?)\s+(?:Mahallesi|Mah\.?|MAHALLES[İI]|MAH\.?)(?=\s|$)")
 _KAPI_NO = re.compile(r"\bNo\s*[.:]*\s*[:.]?\s*(?P<no>\d+[A-Za-z]?)", re.IGNORECASE)
-# Diyanet yazımı → OSM'de yaygın yazım
+# liste yazımı → OSM'de yaygın yazım
 _YOL_EKLERI = {
     "SOKAK": "Sokağı",
     "SOK": "Sokağı",
@@ -29,7 +29,7 @@ _YOL_EKLERI = {
 @dataclass(frozen=True)
 class AdresParcalari:
     mahalle: str | None
-    yol: str | None  # Diyanet'teki yazımıyla, ör. "Kemal Sokak"
+    yol: str | None  # listedeki yazımıyla, ör. "Kemal Sokak"
     yol_osm_yazimi: str | None  # ör. "Kemal Sokağı"
     kapi_no: str | None
 

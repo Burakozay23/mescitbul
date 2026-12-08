@@ -1,13 +1,13 @@
-"""Diyanet konumlarını OSM ibadet yeri noktalarıyla eşleştirip koordinat adayı yazar.
+"""Cami listesi konumlarını OSM ibadet yeri noktalarıyla eşleştirip koordinat adayı yazar.
 
-Ön koşul: `scripts.import_diyanet` ve `scripts.import_osm` çalıştırılmış olmalı.
+Ön koşul: `scripts.import_cami_listesi` ve `scripts.import_osm` çalıştırılmış olmalı.
 Koordinatlar 'dogrulanmadi' olarak yazılır; haritada görünmezler.
 
 Kullanım (backend klasöründe):
     python -m scripts.koordinat_eslestir --il "İstanbul" --kuru-calistirma
     python -m scripts.koordinat_eslestir --il "İstanbul"
 
-Kontrol listeleri backend/veri/raporlar/ altına CSV olarak yazılır (git dışında; Diyanet
+Kontrol listeleri backend/veri/raporlar/ altına CSV olarak yazılır (git dışında; kaynak
 verisi içerir).
 """
 

@@ -186,7 +186,7 @@ def upgrade() -> None:
             server_default=sa.text("'{}'::text[]"),
             nullable=False,
         ),
-        sa.Column("diyanet_ilce_kimligi", sa.Text(), nullable=True),
+        sa.Column("namaz_vakti_ilce_kimligi", sa.Text(), nullable=True),
         sa.Column(
             "sinir",
             Geometry(
@@ -268,7 +268,7 @@ def upgrade() -> None:
             name=op.f("ck_senkronizasyon_calismalari_durum_gecerli"),
         ),
         sa.CheckConstraint(
-            "kaynak IN ('diyanet_harezmi', 'metromescit')",
+            "kaynak IN ('cami_listesi', 'istasyon_listesi')",
             name=op.f("ck_senkronizasyon_calismalari_kaynak_gecerli"),
         ),
         sa.ForeignKeyConstraint(
@@ -360,7 +360,7 @@ def upgrade() -> None:
             name=op.f("ck_konumlar_ibadet_yeri_turu_gecerli"),
         ),
         sa.CheckConstraint(
-            "kaynak IN ('diyanet_harezmi', 'metromescit', 'kullanici', 'yonetici')",
+            "kaynak IN ('cami_listesi', 'istasyon_listesi', 'kullanici', 'yonetici')",
             name=op.f("ck_konumlar_kaynak_gecerli"),
         ),
         sa.CheckConstraint(
@@ -518,7 +518,7 @@ def upgrade() -> None:
         sa.Column("kaynakta_var_mi", sa.Boolean(), server_default=sa.text("true"), nullable=False),
         sa.Column("son_calisma_id", sa.UUID(), nullable=True),
         sa.CheckConstraint(
-            "kaynak IN ('diyanet_harezmi', 'metromescit')",
+            "kaynak IN ('cami_listesi', 'istasyon_listesi')",
             name=op.f("ck_dis_kaynak_kayitlari_kaynak_gecerli"),
         ),
         sa.ForeignKeyConstraint(
@@ -700,7 +700,7 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.CheckConstraint(
-            "kaynak IN ('diyanet_harezmi', 'metromescit', 'kullanici', 'yonetici')",
+            "kaynak IN ('cami_listesi', 'istasyon_listesi', 'kullanici', 'yonetici')",
             name=op.f("ck_konum_ozellik_degerleri_kaynak_gecerli"),
         ),
         sa.ForeignKeyConstraint(

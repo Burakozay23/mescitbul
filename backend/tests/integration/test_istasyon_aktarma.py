@@ -1,4 +1,4 @@
-"""MetroMescit içe aktarmanın gerçek PostGIS'e karşı testleri (uydurma sayfa ve harita)."""
+"""İstasyon mescitleri içe aktarmanın gerçek PostGIS'e karşı testleri (uydurma sayfa, harita)."""
 
 from collections.abc import Iterator
 from pathlib import Path
@@ -7,13 +7,13 @@ import pytest
 from sqlalchemy import Engine, func, select, text
 from sqlalchemy.orm import Session
 
-from app.integrations.metromescit.cozumle import FizikselIstasyon, fiziksel_istasyonlar
+from app.integrations.istasyon_listesi.cozumle import FizikselIstasyon, fiziksel_istasyonlar
 from app.models import DisKaynakKaydi, Konum, KonumOzellikDegeri, SenkronizasyonSorunu
 from app.models.konum import HERKESE_ACIK_KOSUL
-from app.services.metromescit_aktarma import MetroMescitAktarmaServisi
+from app.services.istasyon_aktarma import IstasyonAktarmaServisi
 from app.services.osm_yukleme import OsmYuklemeServisi
 from tests.integration.test_osm_eslestirme import SINIRLAR
-from tests.metromescit_ornekleri import OSM_ISTASYONLARI, hat_sayfalari
+from tests.istasyon_ornekleri import OSM_ISTASYONLARI, esleme, hat_sayfalari
 
 pytestmark = pytest.mark.entegrasyon
 
@@ -36,11 +36,11 @@ def oturum(motor: Engine) -> Iterator[Session]:
 
 
 def _istasyonlar() -> list[FizikselIstasyon]:
-    return fiziksel_istasyonlar(hat_sayfalari())
+    return fiziksel_istasyonlar(hat_sayfalari(), esleme())
 
 
 def _calistir(oturum: Session, **ek: object) -> object:
-    return MetroMescitAktarmaServisi(oturum).calistir(
+    return IstasyonAktarmaServisi(oturum).calistir(
         _istasyonlar(),
         OSM_ISTASYONLARI,
         il="İstanbul",
@@ -62,15 +62,15 @@ def _boylam(oturum: Session, konum: Konum) -> float:
     return float(deger)
 
 
-def test_yesil_istasyonlar_eklenir(oturum: Session, tmp_path: Path) -> None:
-    rapor = MetroMescitAktarmaServisi(oturum).calistir(
+def test_mescitli_istasyonlar_eklenir(oturum: Session, tmp_path: Path) -> None:
+    rapor = IstasyonAktarmaServisi(oturum).calistir(
         _istasyonlar(), OSM_ISTASYONLARI, il="İstanbul", rapor_klasoru=tmp_path
     )
 
     assert (rapor.istasyon, rapor.mescitli, rapor.osm_istasyonu) == (6, 4, 5)
     assert rapor.sonuc == {
         "eklendi": 2,
-        "alinmadi:no": 1,
+        "alinmadi:yok": 1,
         "alinmadi:acilmamis": 1,
         "il_disi": 1,
         "osm_bulunamadi": 1,
@@ -78,7 +78,7 @@ def test_yesil_istasyonlar_eklenir(oturum: Session, tmp_path: Path) -> None:
 
     deneme = _konum(oturum, "Deneme İstasyonu Mescidi")
     assert deneme.ibadet_yeri_turu == "mescit"
-    assert deneme.kaynak == "metromescit"
+    assert deneme.kaynak == "istasyon_listesi"
     assert deneme.bina_adi == "Deneme İstasyonu (Marmaray, M1)"
     assert (deneme.kat, deneme.aciklama) == ("1 kat yukarıda", "Turnikeden çıkın")
     assert (deneme.koordinat_yontemi, deneme.koordinat_durumu, deneme.koordinat_guveni) == (
@@ -98,7 +98,9 @@ def test_yesil_istasyonlar_eklenir(oturum: Session, tmp_path: Path) -> None:
     assert _boylam(oturum, sahil) == pytest.approx(29.35)  # Marmaray, metro değil
 
     # Konumsuz istasyonlar ham kayıt ve sorun olarak görünür kalır
-    kayitlar = oturum.scalars(select(DisKaynakKaydi).where(DisKaynakKaydi.kaynak == "metromescit"))
+    kayitlar = oturum.scalars(
+        select(DisKaynakKaydi).where(DisKaynakKaydi.kaynak == "istasyon_listesi")
+    )
     assert {k.dis_kimlik: k.konum_id is not None for k in kayitlar} == {
         "f-deneme": True,
         "f-sahil": True,
@@ -116,9 +118,7 @@ def test_yesil_istasyonlar_eklenir(oturum: Session, tmp_path: Path) -> None:
 
 def test_tekrar_calisinca_cift_kayit_olmaz(oturum: Session) -> None:
     _calistir(oturum)
-    rapor = MetroMescitAktarmaServisi(oturum).calistir(
-        _istasyonlar(), OSM_ISTASYONLARI, il="İstanbul"
-    )
+    rapor = IstasyonAktarmaServisi(oturum).calistir(_istasyonlar(), OSM_ISTASYONLARI, il="İstanbul")
 
     assert rapor.sonuc["degismedi"] == 2 and rapor.sonuc["eklendi"] == 0
     sayi = oturum.scalar(select(func.count()).select_from(Konum))
@@ -135,7 +135,7 @@ def test_kilitli_alan_ve_yayinlanmis_koordinat_korunur(oturum: Session) -> None:
 
     istasyonlar = _istasyonlar()
     osm = [o for o in OSM_ISTASYONLARI if o["id"] != 2]  # Marmaray noktası OSM'den silindi
-    rapor = MetroMescitAktarmaServisi(oturum).calistir(istasyonlar, osm, il="İstanbul")
+    rapor = IstasyonAktarmaServisi(oturum).calistir(istasyonlar, osm, il="İstanbul")
 
     oturum.refresh(deneme)
     assert deneme.kat == "Elle düzeltildi"
@@ -143,15 +143,15 @@ def test_kilitli_alan_ve_yayinlanmis_koordinat_korunur(oturum: Session) -> None:
     assert rapor.sonuc["cakisma"] == 1
 
 
-def test_artik_yesil_olmayan_silinmez(oturum: Session) -> None:
+def test_artik_mescitli_olmayan_silinmez(oturum: Session) -> None:
     _calistir(oturum)
     istasyonlar = _istasyonlar()
     for ist in istasyonlar:
         if ist.ad == "Sahil":
-            ist.mescit_durumu = "no"
-    rapor = MetroMescitAktarmaServisi(oturum).calistir(istasyonlar, OSM_ISTASYONLARI, il="İstanbul")
+            ist.mescit_durumu = "yok"
+    rapor = IstasyonAktarmaServisi(oturum).calistir(istasyonlar, OSM_ISTASYONLARI, il="İstanbul")
 
-    assert rapor.sonuc["artik_yesil_degil"] == 1
+    assert rapor.sonuc["artik_mescitli_degil"] == 1
     assert _konum(oturum, "Sahil İstasyonu Mescidi").durum == "aktif"
     kayit = oturum.scalars(
         select(DisKaynakKaydi).where(DisKaynakKaydi.dis_kimlik == "f-sahil")
@@ -160,7 +160,7 @@ def test_artik_yesil_olmayan_silinmez(oturum: Session) -> None:
 
 
 def test_kuru_calistirma_yazmaz(oturum: Session) -> None:
-    rapor = MetroMescitAktarmaServisi(oturum).calistir(
+    rapor = IstasyonAktarmaServisi(oturum).calistir(
         _istasyonlar(), OSM_ISTASYONLARI, il="İstanbul", kuru_calistirma=True
     )
     assert rapor.sonuc["eklendi"] == 2
@@ -175,14 +175,14 @@ def test_yayin_secenegiyle_haritada_gorunur(oturum: Session) -> None:
     sorgu = f"SELECT count(*) FROM konumlar WHERE {HERKESE_ACIK_KOSUL}"  # noqa: S608
 
     # Seçenek verilmezse istasyon mescitleri görünmez (yalnızca koordinat yayınlanır)
-    servis.yayinla(il="İstanbul", esik=65, diyanet_kayitlarini_dogrula=True)
+    servis.yayinla(il="İstanbul", esik=65, liste_kayitlarini_dogrula=True)
     assert oturum.scalar(text(sorgu)) == 0
 
     rapor = servis.yayinla(
         il="İstanbul",
         esik=65,
-        diyanet_kayitlarini_dogrula=False,
-        metromescit_kayitlarini_dogrula=True,
+        liste_kayitlarini_dogrula=False,
+        istasyon_kayitlarini_dogrula=True,
     )
-    assert rapor.dogrulanan_metromescit == 2
+    assert rapor.dogrulanan_istasyon == 2
     assert oturum.scalar(text(sorgu)) == 2

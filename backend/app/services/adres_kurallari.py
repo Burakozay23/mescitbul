@@ -12,12 +12,12 @@ from dataclasses import dataclass
 from app.services.eslestirme_kurallari import ADAY_ESIGI, ad_benzerligi, kapsama_benzerligi
 
 
-def ad_puani(diyanet_adi: str, osm_adi: str, yer_adlari: frozenset[str] = frozenset()) -> float:
+def ad_puani(liste_adi: str, osm_adi: str, yer_adlari: frozenset[str] = frozenset()) -> float:
     """Trigram benzerliği ile kapsamanın büyüğü: konum kanıtı varken ad farklı yazılmış
     ya da semt/kurucu adı eklenmiş olabilir ('Deneme Efendi' ↔ 'Örnekli Deneme Efendi')."""
     return max(
-        ad_benzerligi(diyanet_adi, osm_adi),
-        kapsama_benzerligi(diyanet_adi, osm_adi, yer_adlari),
+        ad_benzerligi(liste_adi, osm_adi),
+        kapsama_benzerligi(liste_adi, osm_adi, yer_adlari),
     )
 
 

@@ -1,8 +1,8 @@
 """Dış veri kaynakları için ortak tipler.
 
-Her kaynak (Diyanet, ileride başka kaynaklar) ham kaydı aynı biçimde `NormalizeKayit`a
-çevirir. İçe aktarma servisi yalnızca bu ortak biçimle çalışır; kaynağın kendine özgü
-alan adlarını bilmez.
+Her kaynak (cami listesi, istasyon listesi, ileride başkaları) ham kaydı aynı
+biçimde `NormalizeKayit`a çevirir. İçe aktarma servisi yalnızca bu ortak biçimle
+çalışır; kaynağın kendine özgü alan adlarını bilmez.
 """
 
 from dataclasses import dataclass, field

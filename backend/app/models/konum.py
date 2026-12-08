@@ -32,7 +32,7 @@ from app.models.temel import (
 IBADET_YERI_TURLERI = ("cami", "mescit")
 KOORDINAT_DURUMLARI = ("dogrulandi", "dogrulanmadi", "yok")
 KOORDINAT_YONTEMLERI = ("kullanici_gps", "yonetici", "kaynak", "osm_eslesme", "geokod")
-KAYNAKLAR = ("diyanet_harezmi", "metromescit", "kullanici", "yonetici")
+KAYNAKLAR = ("cami_listesi", "istasyon_listesi", "kullanici", "yonetici")
 DOGRULAMA_DURUMLARI = ("dogrulanmadi", "dogrulandi")
 KONUM_DURUMLARI = ("aktif", "kalici_kapali", "birlestirildi", "kaldirildi")
 OZELLIK_VERI_TIPLERI = ("evet_hayir", "metin", "tam_sayi", "secim")
@@ -176,7 +176,7 @@ class KonumOzellikDegeri(Taban):
     )
     # Tipi, tanımdaki veri_tipi'ne göre servis katmanında doğrulanır
     deger: Mapped[Any] = mapped_column(JSONB, nullable=False)
-    # Değer bazında kaynak: Diyanet senkronizasyonu kullanıcının doğruladığı değerin üzerine yazmaz
+    # Değer bazında kaynak: Kaynak senkronizasyonu kullanıcının doğruladığı değerin üzerine yazmaz
     kaynak: Mapped[str] = mapped_column(Text, nullable=False)
     dogrulandi_mi: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")

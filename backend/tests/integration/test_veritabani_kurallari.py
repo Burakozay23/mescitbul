@@ -44,7 +44,7 @@ def _ornek_konum(b: Connection, **alanlar: str | None) -> str:
     varsayilan: dict[str, str | None] = {
         "ad": "TURGUTPAŞA C.",
         "adres": "Sapan Bağları Mahallesi Hudut Cadde No: 61 Pendik / İstanbul",
-        "kaynak": "diyanet_harezmi",
+        "kaynak": "cami_listesi",
         "koordinat_durumu": "yok",
         "geom": None,
     }

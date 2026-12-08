@@ -4,8 +4,8 @@ Bu bir yönetici kararıdır: her çalıştırma silinemeyen denetim kaydına ya
 `geri_al` ile tersine çevrilebilir.
 
 Görünürlük kuralı (HERKESE_ACIK_KOSUL) iki şey ister:
-- dogrulama_durumu = dogrulandi  → caminin var olduğu doğrulanmış (Diyanet resmi kaynak;
-  MetroMescit istasyon mescitleri kullanıcı onayıyla)
+- dogrulama_durumu = dogrulandi  → caminin var olduğu doğrulanmış (cami listesi;
+  istasyon mescitleri kullanıcı onayıyla)
 - koordinat_durumu = dogrulandi  → koordinat güvenilir (güven ≥ eşik)
 """
 
@@ -25,7 +25,7 @@ class YayinRaporu:
     kuru_calistirma: bool
     geri_alma: bool
     dogrulanan_kayit: int = 0
-    dogrulanan_metromescit: int = 0
+    dogrulanan_istasyon: int = 0
     yayinlanan_koordinat: int = 0
     geri_alinan: int = 0
     herkese_acik_onceki: int = 0
@@ -39,8 +39,8 @@ class YayinRaporu:
             print(f"Yayından kaldırılan         : {self.geri_alinan}")
         else:
             print(f"Eşik (güven ≥)              : {self.esik}")
-            print(f"Doğrulanan Diyanet kaydı    : {self.dogrulanan_kayit}")
-            print(f"Doğrulanan MetroMescit kaydı: {self.dogrulanan_metromescit}")
+            print(f"Doğrulanan liste kaydı      : {self.dogrulanan_kayit}")
+            print(f"Doğrulanan istasyon kaydı   : {self.dogrulanan_istasyon}")
             print(f"Yayınlanan koordinat        : {self.yayinlanan_koordinat}")
         print(
             "Haritada görünen (önce→sonra): "
@@ -59,8 +59,8 @@ class KoordinatYayinlamaServisi:
         *,
         il: str,
         esik: int,
-        diyanet_kayitlarini_dogrula: bool,
-        metromescit_kayitlarini_dogrula: bool = False,
+        liste_kayitlarini_dogrula: bool,
+        istasyon_kayitlarini_dogrula: bool = False,
         kuru_calistirma: bool = False,
     ) -> YayinRaporu:
         if not 0 <= esik <= 100:
@@ -68,11 +68,11 @@ class KoordinatYayinlamaServisi:
         rapor = YayinRaporu(il=il, esik=esik, kuru_calistirma=kuru_calistirma, geri_alma=False)
         il_id = self._il_kimligi(il)
         rapor.herkese_acik_onceki = self._yayin.herkese_acik_sayisi(il_id)
-        if diyanet_kayitlarini_dogrula:
-            rapor.dogrulanan_kayit = self._yayin.diyanet_kayitlarini_dogrula(il_id)
-        if metromescit_kayitlarini_dogrula:
-            rapor.dogrulanan_metromescit = self._yayin.kaynak_kayitlarini_dogrula(
-                il_id, "metromescit"
+        if liste_kayitlarini_dogrula:
+            rapor.dogrulanan_kayit = self._yayin.liste_kayitlarini_dogrula(il_id)
+        if istasyon_kayitlarini_dogrula:
+            rapor.dogrulanan_istasyon = self._yayin.kaynak_kayitlarini_dogrula(
+                il_id, "istasyon_listesi"
             )
         rapor.yayinlanan_koordinat = self._yayin.osm_koordinatlarini_yayinla(il_id, esik)
         rapor.herkese_acik_sonraki = self._yayin.herkese_acik_sayisi(il_id)
@@ -81,10 +81,10 @@ class KoordinatYayinlamaServisi:
             il_id,
             {
                 "esik": esik,
-                "diyanet_kayitlari_dogrulandi": diyanet_kayitlarini_dogrula,
+                "liste_kayitlari_dogrulandi": liste_kayitlarini_dogrula,
                 "dogrulanan_kayit": rapor.dogrulanan_kayit,
-                "metromescit_kayitlari_dogrulandi": metromescit_kayitlarini_dogrula,
-                "dogrulanan_metromescit": rapor.dogrulanan_metromescit,
+                "istasyon_kayitlari_dogrulandi": istasyon_kayitlarini_dogrula,
+                "dogrulanan_istasyon": rapor.dogrulanan_istasyon,
                 "yayinlanan_koordinat": rapor.yayinlanan_koordinat,
                 "herkese_acik": rapor.herkese_acik_sonraki,
             },

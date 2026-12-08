@@ -26,7 +26,7 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 | 0 | Analiz ve mimari | ✅ Tamamlandı |
 | 0.5 | Harita sağlayıcısı karşılaştırması (Google Maps / Mapbox) | ✅ Tamamlandı — Google Maps seçildi |
 | 1 | Yerel altyapı: veritabanı şeması, API iskeleti, panel ve mobil iskelet | ✅ Tamamlandı |
-| 2 | Veri entegrasyonu (cami ve mescit verilerinin içe aktarılması) | 🟡 Devam ediyor |
+| 2 | Veri entegrasyonu (cami ve mescit verilerinin içe aktarılması) | ✅ Tamamlandı |
 | 3 | Backend çekirdeği (yakındaki mescitler, arama, kullanıcı işlemleri) | 🗓 Planlandı |
 | 4 | Mobil arayüz: harita ekranı, arama, konum | 🗓 Planlandı |
 | 5 | Kullanıcı özellikleri: giriş, öneri ve hata bildirimi | 🗓 Planlandı |

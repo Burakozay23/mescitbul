@@ -19,6 +19,14 @@ from sqlalchemy import Engine, create_engine
 
 BACKEND_KLASORU = Path(__file__).resolve().parent.parent
 
+# Testler kaynağa özgü gerçek alan adlarını değil, uydurma eşlemeyi kullanır
+os.environ["CAMI_LISTESI_ESLEME_DOSYASI"] = str(
+    Path(__file__).resolve().parent / "veri" / "cami_listesi_ornek.json"
+)
+os.environ["ISTASYON_LISTESI_ESLEME_DOSYASI"] = str(
+    Path(__file__).resolve().parent / "veri" / "istasyon_listesi_ornek.json"
+)
+
 VARSAYILAN_TEST_URL = (
     "postgresql+psycopg://mescitbul:gelistirme_sifresi_degistirin@127.0.0.1:5432/mescitbul_test"
 )

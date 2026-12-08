@@ -22,8 +22,8 @@ down_revision: str | None = "0002"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-ESKI_KAYNAKLAR = "kaynak IN ('diyanet_harezmi', 'metromescit')"
-YENI_KAYNAKLAR = "kaynak IN ('diyanet_harezmi', 'metromescit', 'osm')"
+ESKI_KAYNAKLAR = "kaynak IN ('cami_listesi', 'istasyon_listesi')"
+YENI_KAYNAKLAR = "kaynak IN ('cami_listesi', 'istasyon_listesi', 'osm')"
 KAYNAK_KISITLARI = (
     ("dis_kaynak_kayitlari", "ck_dis_kaynak_kayitlari_kaynak_gecerli"),
     ("senkronizasyon_calismalari", "ck_senkronizasyon_calismalari_kaynak_gecerli"),

@@ -18,9 +18,10 @@ htmlcov/
 # Yerel depolama (yüklenen fotoğraflar)
 backend/yerel_depolama/
 
-# Ham dış kaynak çıktıları ve bunlardan üretilen raporlar (Diyanet/OSM verisi içerir)
+# Ham dış kaynak çıktıları, bunlardan üretilen raporlar ve kaynağa özgü yerel ayarlar
 backend/veri/ham/
 backend/veri/raporlar/
+backend/veri/yerel/
 
 # Node / panel
 node_modules/

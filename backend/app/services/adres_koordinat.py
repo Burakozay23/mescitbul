@@ -1,9 +1,9 @@
 """2C: koordinatı bulunamayan konumlar için adres → koordinat → yakındaki OSM camisi.
 
 Akış (her konum için):
-1. Diyanet adresi parçalanır (mahalle, yol, kapı no).
+1. Liste adresi parçalanır (mahalle, yol, kapı no).
 2. Kendi Nominatim'imizde yapılandırılmış arama: önce OSM yazımı ("Kemal Sokağı"),
-   sonuç yoksa Diyanet yazımı ("Kemal Sokak").
+   sonuç yoksa liste yazımı ("Kemal Sokak").
 3. Sonucun ilçesi konumun ilçesiyle aynı değilse reddedilir (aynı adlı sokak başka ilçede).
 4. Noktanın yakınındaki, henüz eşleşmemiş OSM camileri aranır; karar `adres_kurallari`nda.
 
@@ -25,7 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.metin import tr_normalize
-from app.integrations.diyanet.adres import adres_parcala
+from app.integrations.cami_listesi.adres import adres_parcala
 from app.integrations.osm.nominatim import GeokodSonucu
 from app.integrations.temel import DisKaynakHatasi
 from app.models import DisKaynakKaydi, Konum
@@ -38,8 +38,8 @@ _CSV_BASLIKLARI = [
     "guven",
     "yontem",
     "ilce",
-    "diyanet_ad",
-    "diyanet_adres",
+    "liste_ad",
+    "liste_adres",
     "osm_ad",
     "bulunan_yol",
     "bulunan_mahalle",
@@ -143,7 +143,7 @@ class AdresKoordinatServisi:
 
         geokod: GeokodSonucu | None = None
         denenen: set[str] = set()
-        for yazim, yol in (("osm", parca.yol_osm_yazimi), ("diyanet", parca.yol)):
+        for yazim, yol in (("osm", parca.yol_osm_yazimi), ("liste", parca.yol)):
             if not yol or yol in denenen:
                 continue
             denenen.add(yol)

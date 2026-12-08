@@ -72,7 +72,7 @@ class OsmDeposu:
         return "yazildi"
 
     def eslestirilebilir_konumlar(self, il_id: int) -> list[Any]:
-        """Koordinatı otomatik eşleştirmeye açık Diyanet konumları.
+        """Koordinatı otomatik eşleştirmeye açık cami listesi konumları.
 
         Kullanıcı GPS'i veya yönetici tarafından girilmiş, yayınlanmış (dogrulandi) ya da geom
         alanı kilitli konumlara dokunulmaz.
@@ -84,7 +84,7 @@ class OsmDeposu:
                     "i.ad AS ilce_adi "
                     "FROM konumlar k "
                     "JOIN dis_kaynak_kayitlari dk "
-                    "  ON dk.konum_id = k.id AND dk.kaynak = 'diyanet_harezmi' "
+                    "  ON dk.konum_id = k.id AND dk.kaynak = 'cami_listesi' "
                     "JOIN ilceler i ON i.id = k.ilce_id "
                     "WHERE k.il_id = :il_id AND k.durum = 'aktif' "
                     "AND (k.koordinat_yontemi IS NULL OR k.koordinat_yontemi = 'osm_eslesme') "
@@ -119,7 +119,7 @@ class OsmDeposu:
 
     def adres_adaylari(self, il_id: int) -> list[Any]:
         """2C'ye açık konumlar: koordinatı yok ya da önceki 2C sonucu (geokod veya adres
-        aşamasında OSM eşleşmesi) olan, yayınlanmamış Diyanet konumları.
+        aşamasında OSM eşleşmesi) olan, yayınlanmamış cami listesi konumları.
 
         2B'nin (mahalle + ad) bulduğu eşleşmelere, kullanıcı/yönetici koordinatlarına ve
         kilitli konumlara dokunulmaz.
@@ -131,7 +131,7 @@ class OsmDeposu:
                     "FROM konumlar k "
                     "JOIN ilceler i ON i.id = k.ilce_id "
                     "JOIN dis_kaynak_kayitlari dk "
-                    "  ON dk.konum_id = k.id AND dk.kaynak = 'diyanet_harezmi' "
+                    "  ON dk.konum_id = k.id AND dk.kaynak = 'cami_listesi' "
                     "WHERE k.il_id = :il_id AND k.durum = 'aktif' "
                     "AND k.koordinat_durumu <> 'dogrulandi' "
                     "AND NOT ('geom' = ANY(k.kilitli_alanlar)) "

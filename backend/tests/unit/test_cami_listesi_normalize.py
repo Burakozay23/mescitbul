@@ -1,6 +1,6 @@
 import pytest
 
-from app.integrations.diyanet.normalize import (
+from app.integrations.cami_listesi.normalize import (
     dis_kimlik_uret,
     gorunen_ad,
     ibadet_yeri_turu,
@@ -9,7 +9,7 @@ from app.integrations.diyanet.normalize import (
     normalize_et,
 )
 from app.integrations.temel import DogrulamaHatasi, NormalizeKayit
-from tests.diyanet_ornekleri import ornek_kayit, ozellik_alani
+from tests.cami_listesi_ornekleri import ornek_kayit, ozellik_alani
 
 
 @pytest.mark.parametrize(

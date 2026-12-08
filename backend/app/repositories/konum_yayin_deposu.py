@@ -9,7 +9,7 @@ from app.models import DenetimKaydi, Konum
 from app.models.konum import HERKESE_ACIK_KOSUL
 
 OSM_YONTEMI = "osm_eslesme"
-DIYANET_KAYNAGI = "diyanet_harezmi"
+LISTE_KAYNAGI = "cami_listesi"
 
 
 def _etkilenen(sonuc: Result[Any]) -> int:
@@ -21,9 +21,9 @@ class KonumYayinDeposu:
     def __init__(self, oturum: Session) -> None:
         self._oturum = oturum
 
-    def diyanet_kayitlarini_dogrula(self, il_id: int) -> int:
-        """Diyanet kaynaklı, henüz doğrulanmamış aktif konumları 'dogrulandi' yapar."""
-        return self.kaynak_kayitlarini_dogrula(il_id, DIYANET_KAYNAGI)
+    def liste_kayitlarini_dogrula(self, il_id: int) -> int:
+        """Cami listesi kaynaklı, henüz doğrulanmamış aktif konumları 'dogrulandi' yapar."""
+        return self.kaynak_kayitlarini_dogrula(il_id, LISTE_KAYNAGI)
 
     def kaynak_kayitlarini_dogrula(self, il_id: int, kaynak: str) -> int:
         """Verilen kaynaktan gelen, henüz doğrulanmamış aktif konumları 'dogrulandi' yapar."""

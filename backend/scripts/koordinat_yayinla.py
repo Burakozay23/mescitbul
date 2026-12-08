@@ -3,9 +3,9 @@
 Her çalıştırma silinemeyen denetim kaydına yazılır.
 
 Kullanım (backend klasöründe):
-    python -m scripts.koordinat_yayinla --esik 65 --diyanet-dogrula --kuru-calistirma
-    python -m scripts.koordinat_yayinla --il "İstanbul" --esik 65 --diyanet-dogrula
-    python -m scripts.koordinat_yayinla --esik 65 --metromescit-dogrula   # istasyon mescitleri
+    python -m scripts.koordinat_yayinla --esik 65 --liste-dogrula --kuru-calistirma
+    python -m scripts.koordinat_yayinla --il "İstanbul" --esik 65 --liste-dogrula
+    python -m scripts.koordinat_yayinla --esik 65 --istasyon-dogrula   # istasyon mescitleri
     python -m scripts.koordinat_yayinla --il "İstanbul" --geri-al       # yayından kaldır
 """
 
@@ -24,14 +24,14 @@ def main() -> int:
     ayristirici.add_argument("--il", default="İstanbul")
     ayristirici.add_argument("--esik", type=int, help="Yayınlanacak en düşük güven puanı (0–100)")
     ayristirici.add_argument(
-        "--diyanet-dogrula",
+        "--liste-dogrula",
         action="store_true",
-        help="Diyanet kaynaklı kayıtları 'var olduğu doğrulanmış' say",
+        help="Cami listesi kaynaklı kayıtları 'var olduğu doğrulanmış' say",
     )
     ayristirici.add_argument(
-        "--metromescit-dogrula",
+        "--istasyon-dogrula",
         action="store_true",
-        help="MetroMescit istasyon mescitlerini 'var olduğu doğrulanmış' say (kullanıcı onayıyla)",
+        help="İstasyon mescitlerini 'var olduğu doğrulanmış' say (kullanıcı onayıyla)",
     )
     ayristirici.add_argument("--geri-al", action="store_true", help="OSM yayınını geri al")
     ayristirici.add_argument("--kuru-calistirma", action="store_true")
@@ -48,8 +48,8 @@ def main() -> int:
                 rapor = servis.yayinla(
                     il=arg.il,
                     esik=arg.esik,
-                    diyanet_kayitlarini_dogrula=arg.diyanet_dogrula,
-                    metromescit_kayitlarini_dogrula=arg.metromescit_dogrula,
+                    liste_kayitlarini_dogrula=arg.liste_dogrula,
+                    istasyon_kayitlarini_dogrula=arg.istasyon_dogrula,
                     kuru_calistirma=arg.kuru_calistirma,
                 )
     except (DisKaynakHatasi, ValueError) as hata:

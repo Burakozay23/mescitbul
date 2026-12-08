@@ -1,12 +1,12 @@
-"""Testler için uydurma Diyanet kayıtları.
+"""Testler için uydurma cami listesi kayıtları.
 
-Alan kimlikleri gerçek eşleme dosyasından gelir, ama içerik uydurmadır: depoda gerçek Diyanet
-verisi bulunmaz.
+Alan kimlikleri uydurma eşleme dosyasından (tests/veri/cami_listesi_ornek.json) gelir; depoda
+gerçek kaynak verisi bulunmaz.
 """
 
 from typing import Any
 
-from app.integrations.diyanet.normalize import alan_eslemesini_yukle
+from app.integrations.cami_listesi.esleme import alan_eslemesini_yukle
 
 
 def ornek_kayit(

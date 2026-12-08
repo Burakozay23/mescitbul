@@ -1,4 +1,4 @@
-"""Diyanet içe aktarma servisinin gerçek PostGIS'e karşı testleri (uydurma kayıtlarla)."""
+"""Cami listesi içe aktarma servisinin gerçek PostGIS'e karşı testleri (uydurma kayıtlarla)."""
 
 from collections.abc import Iterator
 from typing import Any
@@ -18,8 +18,8 @@ from app.models import (
     SenkronizasyonSorunu,
 )
 from app.models.konum import HERKESE_ACIK_KOSUL
-from app.services.ice_aktarma import DiyanetIceAktarmaServisi
-from tests.diyanet_ornekleri import ornek_kayit, ozellik_alani
+from app.services.ice_aktarma import CamiListesiIceAktarmaServisi
+from tests.cami_listesi_ornekleri import ornek_kayit, ozellik_alani
 
 pytestmark = pytest.mark.entegrasyon
 
@@ -46,7 +46,7 @@ def _uc_kayit() -> list[dict[str, Any]]:
 
 
 def _calistir(oturum: Session, kayitlar: list[dict[str, Any]], **secenek: Any) -> Any:
-    return DiyanetIceAktarmaServisi(oturum).calistir(
+    return CamiListesiIceAktarmaServisi(oturum).calistir(
         kayitlar, il="İstanbul", beklenen_toplam=len(kayitlar), **secenek
     )
 
@@ -68,7 +68,7 @@ def test_ilk_calistirma_ekler_ve_haritada_gostermez(oturum: Session) -> None:
     }
     k = konumlar["Örnek Mahallesi Deneme Camii"]
     assert (k.kaynak, k.koordinat_durumu, k.dogrulama_durumu) == (
-        "diyanet_harezmi",
+        "cami_listesi",
         "yok",
         "dogrulanmadi",
     )
@@ -176,7 +176,7 @@ def test_kaynaktan_kaybolan_silinmez_isaretlenir(oturum: Session) -> None:
 
 def test_ilce_bazli_calistirma_kayip_isaretlemez(oturum: Session) -> None:
     _calistir(oturum, _uc_kayit())
-    rapor = DiyanetIceAktarmaServisi(oturum).calistir(
+    rapor = CamiListesiIceAktarmaServisi(oturum).calistir(
         [_uc_kayit()[0]], il="İstanbul", ilce="Pendik", beklenen_toplam=1
     )
     assert rapor.kaybolan == 0
@@ -226,7 +226,7 @@ def test_kuru_calistirma_veritabanina_yazmaz(oturum: Session) -> None:
 
 def test_eksik_okumada_hata_ve_basarisiz_kaydi(oturum: Session) -> None:
     with pytest.raises(DisKaynakHatasi, match="uyuşmuyor"):
-        DiyanetIceAktarmaServisi(oturum).calistir(_uc_kayit(), il="İstanbul", beklenen_toplam=5)
+        CamiListesiIceAktarmaServisi(oturum).calistir(_uc_kayit(), il="İstanbul", beklenen_toplam=5)
 
     assert _sayi(oturum, Konum) == 0  # yarım veri yazılmadı
     calisma = oturum.scalars(select(SenkronizasyonCalismasi)).one()

@@ -20,7 +20,7 @@ _SAYFA_DESENI = re.compile(r"^sayfa_(\d{6})\.json$")
 
 
 def calisma_klasoru_olustur(kaynak: str, etiket: str, kok: Path = VARSAYILAN_HAM_KOK) -> Path:
-    """Ör. veri/ham/diyanet_harezmi/20261207T101500Z_istanbul/"""
+    """Ör. veri/ham/cami_listesi/20261207T101500Z_istanbul/"""
     zaman = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     # tr_normalize: "İstanbul" → "istanbul" (str.lower() "i̇stanbul" üretir)
     guvenli_etiket = re.sub(r"[^a-z0-9_]+", "_", tr_normalize(etiket)).strip("_") or "tum"

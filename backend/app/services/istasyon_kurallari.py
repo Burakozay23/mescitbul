@@ -1,4 +1,4 @@
-"""MetroMescit istasyonunu OSM istasyon noktasıyla eşleştirme kuralları (saf fonksiyonlar).
+"""Listedeki istasyonu OSM istasyon noktasıyla eşleştirme kuralları (saf fonksiyonlar).
 
 Kurallar:
 - Ad: normalleştirilmiş adlar aynıysa "tam" (güven 85). Değilse "kısmi" (güven 75): bir adın

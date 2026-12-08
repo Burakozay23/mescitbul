@@ -45,7 +45,7 @@ class Ilce(Taban):
     alternatif_adlar: Mapped[list[str]] = mapped_column(
         ARRAY(Text), nullable=False, server_default=text("'{}'::text[]")
     )
-    diyanet_ilce_kimligi: Mapped[str | None] = mapped_column(Text)  # namaz vakti API'si için
+    namaz_vakti_ilce_kimligi: Mapped[str | None] = mapped_column(Text)  # namaz vakti API'si için
     sinir: Mapped[object | None] = mapped_column(
         Geometry("MULTIPOLYGON", srid=4326, spatial_index=False)
     )

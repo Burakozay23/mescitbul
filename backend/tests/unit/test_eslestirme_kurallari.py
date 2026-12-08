@@ -1,7 +1,7 @@
 import pytest
 
 from app.services.eslestirme_kurallari import (
-    DiyanetAdayi,
+    ListeAdayi,
     OsmAdayi,
     ad_benzerligi,
     benzerlik,
@@ -77,8 +77,8 @@ def test_guven_puani(b: float, ayni: bool, tekil: bool, beklenen: int | None) ->
 
 def _d(
     kimlik: str, ad: str, mahalle: str | None = "Örnek Mahallesi", ilce: str = "i1"
-) -> DiyanetAdayi:
-    return DiyanetAdayi(kimlik, ad, ilce, mahalle)
+) -> ListeAdayi:
+    return ListeAdayi(kimlik, ad, ilce, mahalle)
 
 
 def _o(kimlik: str, ad: str, mahalle: str | None = "Örnek Mahallesi", ilce: str = "i1") -> OsmAdayi:
@@ -87,9 +87,7 @@ def _o(kimlik: str, ad: str, mahalle: str | None = "Örnek Mahallesi", ilce: str
 
 def test_ayni_mahalle_ve_ayni_ad_en_yuksek_guven() -> None:
     sonuc = eslestir([_d("d1", "Deneme Camii")], [_o("o1", "Deneme Cami"), _o("o2", "Başka Camii")])
-    assert [(e.diyanet.kimlik, e.osm.kimlik, e.guven) for e in sonuc.eslesmeler] == [
-        ("d1", "o1", 95)
-    ]
+    assert [(e.liste.kimlik, e.osm.kimlik, e.guven) for e in sonuc.eslesmeler] == [("d1", "o1", 95)]
 
 
 def test_farkli_ilcedeki_ayni_ad_eslesmez() -> None:
@@ -118,7 +116,7 @@ def test_her_osm_noktasi_en_fazla_bir_konuma_verilir() -> None:
         [_d("d1", "Deneme Camii"), _d("d2", "Deneme Yeni Camii", mahalle="Başka Mahallesi")],
         [_o("o1", "Deneme Camii")],
     )
-    assert [(e.diyanet.kimlik, e.osm.kimlik) for e in sonuc.eslesmeler] == [("d1", "o1")]
+    assert [(e.liste.kimlik, e.osm.kimlik) for e in sonuc.eslesmeler] == [("d1", "o1")]
 
 
 def test_benzemeyen_adlar_eslesmez() -> None:

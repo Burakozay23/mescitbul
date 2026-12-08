@@ -7,7 +7,7 @@ Doğrulanan yanıt alanları (8 Aralık 2026, Türkiye verisi, `format=jsonv2&ad
 - `address.town` ilçe adıdır (39 ilçeden 29 sonucun 28'inde ilçe adı burada).
 - `address.suburb` mahalle adıdır ("Ayazağa Mahallesi"); bazen `neighbourhood`/`quarter`.
 - Yapılandırılmış aramada sokak OSM yazımıyla ("Kemal Sokağı") 40 adreste 30 sonuç verdi;
-  Diyanet yazımıyla ("Kemal Sokak") yalnızca 5. Serbest metin araması 1.
+  liste yazımıyla ("Kemal Sokak") yalnızca 5. Serbest metin araması 1.
 - Türkiye verisinde kapı numarası çok eksik: sonuçların neredeyse tamamı sokak düzeyinde.
 """
 

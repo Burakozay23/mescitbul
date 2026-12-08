@@ -1,15 +1,16 @@
-"""Diyanet cami bilgilerini içe aktarır.
+"""Cami listesini içe aktarır.
 
 İki adım:
-1. İndir: Diyanet'ten sayfa sayfa okur, ham yanıtları backend/veri/ham/ altına kaydeder.
+1. İndir: Kaynaktan sayfa sayfa okur, ham yanıtları backend/veri/ham/ altına kaydeder.
 2. İşle: Kaydedilmiş ham veriyi normalleştirip veritabanına yazar.
 
-`--ham-klasor` verilirse 1. adım atlanır; Diyanet'e hiç istek atılmaz.
+`--ham-klasor` verilirse 1. adım atlanır; kaynağa hiç istek atılmaz.
+Gereken yerel ayarlar: `.env` (CAMI_LISTESI_*) ve alan eşleme dosyası (veri/yerel/).
 
 Kullanım (backend klasöründe):
-    python -m scripts.import_diyanet --il "İstanbul" --kuru-calistirma
-    python -m scripts.import_diyanet --il "İstanbul"
-    python -m scripts.import_diyanet --ham-klasor veri/ham/diyanet_harezmi/<klasör>
+    python -m scripts.import_cami_listesi --il "İstanbul" --kuru-calistirma
+    python -m scripts.import_cami_listesi --il "İstanbul"
+    python -m scripts.import_cami_listesi --ham-klasor veri/ham/cami_listesi/<klasör>
 """
 
 import argparse
@@ -24,19 +25,22 @@ from sqlalchemy.orm import Session
 from app.core.config import ayarlari_getir
 from app.core.veritabani import motoru_getir
 from app.integrations import ham_depo
-from app.integrations.diyanet.istemci import DiyanetBaglantiAyarlari, DiyanetIstemcisi
+from app.integrations.cami_listesi.esleme import alan_eslemesini_yukle
+from app.integrations.cami_listesi.istemci import CamiListesiBaglantiAyarlari, CamiListesiIstemcisi
 from app.integrations.temel import DisKaynakHatasi
-from app.services.ice_aktarma import KAYNAK, DiyanetIceAktarmaServisi, IceAktarmaRaporu
+from app.services.ice_aktarma import KAYNAK, CamiListesiIceAktarmaServisi, IceAktarmaRaporu
 
 
 def indir(il: str, ilce: str | None, sayfa_boyutu: int, bekleme_sn: float) -> Path:
-    baglanti = DiyanetBaglantiAyarlari.ayarlardan(ayarlari_getir())
+    baglanti = CamiListesiBaglantiAyarlari.ayarlardan(ayarlari_getir())
     klasor = ham_depo.calisma_klasoru_olustur(KAYNAK, f"{il}_{ilce or ''}")
     okunan = 0
     toplam = 0
     sayfa_sayisi = 0
     with httpx.Client(timeout=60) as http:
-        istemci = DiyanetIstemcisi(baglanti, http, sayfa_boyutu=sayfa_boyutu, bekleme_sn=bekleme_sn)
+        istemci = CamiListesiIstemcisi(
+            baglanti, http, sayfa_boyutu=sayfa_boyutu, bekleme_sn=bekleme_sn
+        )
         for sayfa in istemci.sayfalari_getir(il, ilce):
             ham_depo.sayfa_yaz(klasor, sayfa.offset, sayfa.ham)
             okunan += len(sayfa.kayitlar)
@@ -52,7 +56,7 @@ def indir(il: str, ilce: str | None, sayfa_boyutu: int, bekleme_sn: float) -> Pa
             "indirme_zamani": datetime.now(UTC).isoformat(),
             "sayfa_boyutu": sayfa_boyutu,
             "sayfa_sayisi": sayfa_sayisi,
-            "total_count": toplam,
+            "toplam": toplam,
             "okunan_kayit": okunan,
         },
     )
@@ -60,18 +64,19 @@ def indir(il: str, ilce: str | None, sayfa_boyutu: int, bekleme_sn: float) -> Pa
 
 
 def ham_kayitlari(klasor: Path) -> list[dict[str, Any]]:
+    anahtar = alan_eslemesini_yukle()["yanit"]["kayitlar"]
     kayitlar: list[dict[str, Any]] = []
     for govde in ham_depo.sayfalari_oku(klasor):
-        veri = govde.get("data")
+        veri = govde.get(anahtar)
         if not isinstance(veri, list):
-            raise DisKaynakHatasi(f"{klasor}: bir sayfada 'data' listesi yok.")
+            raise DisKaynakHatasi(f"{klasor}: bir sayfada kayıt listesi yok.")
         kayitlar.extend(veri)
     return kayitlar
 
 
 def raporu_yazdir(rapor: IceAktarmaRaporu, klasor: Path) -> None:
     baslik = "KURU ÇALIŞTIRMA (veritabanına yazılmadı)" if rapor.kuru_calistirma else "TAMAMLANDI"
-    print(f"\n=== Diyanet içe aktarma: {baslik} ===")
+    print(f"\n=== Cami listesi içe aktarma: {baslik} ===")
     print(f"İl / ilçe      : {rapor.il} / {rapor.ilce or 'tümü'}")
     print(f"Ham veri       : {klasor}")
     print(f"Çalışma kimliği: {rapor.calisma_id or '-'}")
@@ -91,14 +96,14 @@ def raporu_yazdir(rapor: IceAktarmaRaporu, klasor: Path) -> None:
 
 
 def main() -> int:
-    ayristirici = argparse.ArgumentParser(description="Diyanet cami bilgilerini içe aktarır.")
+    ayristirici = argparse.ArgumentParser(description="Cami listesini içe aktarır.")
     ayristirici.add_argument("--il", default="İstanbul")
     ayristirici.add_argument("--ilce", default=None, help="Yalnızca bir ilçe (deneme için)")
     ayristirici.add_argument(
         "--ham-klasor",
         type=Path,
         default=None,
-        help="Daha önce indirilmiş ham veriyi işle (Diyanet'e istek atmaz)",
+        help="Daha önce indirilmiş ham veriyi işle (kaynağa istek atmaz)",
     )
     ayristirici.add_argument(
         "--kuru-calistirma", action="store_true", help="Her şeyi yap ama veritabanına yazma"
@@ -120,11 +125,11 @@ def main() -> int:
         il, ilce = str(ust["il"]), ust.get("ilce")
         kayitlar = ham_kayitlari(klasor)
         with Session(motoru_getir()) as oturum:
-            rapor = DiyanetIceAktarmaServisi(oturum).calistir(
+            rapor = CamiListesiIceAktarmaServisi(oturum).calistir(
                 kayitlar,
                 il=il,
                 ilce=ilce,
-                beklenen_toplam=int(ust["total_count"]),
+                beklenen_toplam=int(ust["toplam"]),
                 parametreler={"ham_klasor": klasor.name},
                 kuru_calistirma=arg.kuru_calistirma,
             )

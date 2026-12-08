@@ -13,11 +13,11 @@ from sqlalchemy.orm import Session
 
 from app.models import DisKaynakKaydi, Konum, Mahalle
 from app.models.konum import HERKESE_ACIK_KOSUL
-from app.services.ice_aktarma import DiyanetIceAktarmaServisi
+from app.services.ice_aktarma import CamiListesiIceAktarmaServisi
 from app.services.koordinat_eslestirme import KoordinatEslestirmeServisi
 from app.services.koordinat_yayinlama import KoordinatYayinlamaServisi
 from app.services.osm_yukleme import OsmYuklemeServisi
-from tests.diyanet_ornekleri import ornek_kayit
+from tests.cami_listesi_ornekleri import ornek_kayit
 
 pytestmark = pytest.mark.entegrasyon
 
@@ -85,7 +85,7 @@ def oturum(motor: Engine) -> Iterator[Session]:
 
 
 def _hazirla(oturum: Session) -> None:
-    DiyanetIceAktarmaServisi(oturum).calistir(
+    CamiListesiIceAktarmaServisi(oturum).calistir(
         [
             ornek_kayit(ad="ÖRNEK MH.DENEME C.", adres="Örnek Mahallesi Deneme Sokak No: 1"),
             ornek_kayit(ad="BİRİNCİ DENEME C.", ilce="Tuzla", adres="Kıyı Mahallesi Sahil Yolu"),
@@ -196,12 +196,12 @@ def test_yayinlama_esik_ve_dogrulama(oturum: Session) -> None:
     servis = KoordinatYayinlamaServisi(oturum)
 
     # Eşik eşleşmelerin (95) üstündeyse koordinat yayınlanmaz
-    rapor = servis.yayinla(il="İstanbul", esik=96, diyanet_kayitlarini_dogrula=True)
+    rapor = servis.yayinla(il="İstanbul", esik=96, liste_kayitlarini_dogrula=True)
     assert (rapor.dogrulanan_kayit, rapor.yayinlanan_koordinat) == (3, 0)
     assert _acik(oturum) == 0
 
     oncesi = _denetim_sayisi(oturum, "koordinat_toplu_yayinla")
-    rapor = servis.yayinla(il="İstanbul", esik=95, diyanet_kayitlarini_dogrula=True)
+    rapor = servis.yayinla(il="İstanbul", esik=95, liste_kayitlarini_dogrula=True)
     assert rapor.yayinlanan_koordinat == 2
     assert (rapor.herkese_acik_onceki, rapor.herkese_acik_sonraki) == (0, 2)
     assert _acik(oturum) == 2
@@ -214,7 +214,7 @@ def test_yayinlanan_koordinata_yeni_eslestirme_dokunmaz(oturum: Session) -> None
     _hazirla(oturum)
     KoordinatEslestirmeServisi(oturum).calistir(il="İstanbul")
     KoordinatYayinlamaServisi(oturum).yayinla(
-        il="İstanbul", esik=65, diyanet_kayitlarini_dogrula=True
+        il="İstanbul", esik=65, liste_kayitlarini_dogrula=True
     )
     rapor = KoordinatEslestirmeServisi(oturum).calistir(il="İstanbul")
 
@@ -228,12 +228,12 @@ def test_yayin_geri_alinabilir_ve_kuru_calistirma_yazmaz(oturum: Session) -> Non
     servis = KoordinatYayinlamaServisi(oturum)
 
     kuru = servis.yayinla(
-        il="İstanbul", esik=65, diyanet_kayitlarini_dogrula=True, kuru_calistirma=True
+        il="İstanbul", esik=65, liste_kayitlarini_dogrula=True, kuru_calistirma=True
     )
     assert kuru.herkese_acik_sonraki == 2
     assert _acik(oturum) == 0  # kuru çalıştırma geri alındı
 
-    servis.yayinla(il="İstanbul", esik=65, diyanet_kayitlarini_dogrula=True)
+    servis.yayinla(il="İstanbul", esik=65, liste_kayitlarini_dogrula=True)
     assert _acik(oturum) == 2
     geri = servis.geri_al(il="İstanbul")
     assert geri.geri_alinan == 2
@@ -244,7 +244,7 @@ def test_yayin_geri_alinabilir_ve_kuru_calistirma_yazmaz(oturum: Session) -> Non
 def test_gecersiz_esik_reddedilir(oturum: Session) -> None:
     with pytest.raises(ValueError, match="0 ile 100"):
         KoordinatYayinlamaServisi(oturum).yayinla(
-            il="İstanbul", esik=150, diyanet_kayitlarini_dogrula=False
+            il="İstanbul", esik=150, liste_kayitlarini_dogrula=False
         )
 
 

@@ -15,10 +15,10 @@ from app.integrations.osm.nominatim import GeokodSonucu
 from app.models import DisKaynakKaydi, Konum
 from app.models.konum import HERKESE_ACIK_KOSUL
 from app.services.adres_koordinat import AdresKoordinatServisi
-from app.services.ice_aktarma import DiyanetIceAktarmaServisi
+from app.services.ice_aktarma import CamiListesiIceAktarmaServisi
 from app.services.koordinat_eslestirme import KoordinatEslestirmeServisi
 from app.services.osm_yukleme import OsmYuklemeServisi
-from tests.diyanet_ornekleri import ornek_kayit
+from tests.cami_listesi_ornekleri import ornek_kayit
 from tests.integration.test_osm_eslestirme import IBADET_YERLERI, SINIRLAR
 
 pytestmark = pytest.mark.entegrasyon
@@ -36,7 +36,7 @@ class SahteGeokodlayici:
             ("1 Deneme Sokağı", "Pendik"): _geokod(40.901, 29.22, "Pendik"),
             # Aynı adlı yol başka ilçede bulundu → reddedilmeli
             ("Sahil Yolu", "Tuzla"): _geokod(40.90, 29.21, "Pendik"),
-            # Yalnızca Diyanet yazımıyla bulunur; yakında cami yok
+            # Yalnızca liste yazımıyla bulunur; yakında cami yok
             ("Yalnız Sokak", "Pendik"): _geokod(40.94, 29.29, "Pendik"),
         }
 
@@ -60,7 +60,7 @@ def oturum(motor: Engine) -> Iterator[Session]:
 
 
 def _hazirla(oturum: Session) -> None:
-    DiyanetIceAktarmaServisi(oturum).calistir(
+    CamiListesiIceAktarmaServisi(oturum).calistir(
         [
             ornek_kayit(ad="ÖRNEK MH.DENEME C.", adres="Örnek Mahallesi Deneme Sokak No: 1"),
             ornek_kayit(ad="BİRİNCİ DENEME C.", ilce="Tuzla", adres="Kıyı Mahallesi Sahil Yolu"),
@@ -112,7 +112,7 @@ def test_adres_sonuclari(oturum: Session, tmp_path: Path) -> None:
         "yalnizca_adres:yol": 1,
         "adres_bulunamadi": 1,
     }
-    assert rapor.yazim == {"osm": 2, "diyanet": 1}
+    assert rapor.yazim == {"osm": 2, "liste": 1}
 
     # Adres noktasının yakınındaki, adı benzeyen OSM camisi: koordinat camiden alınır
     k1 = _konum(oturum, "Örnek Mahallesi Deneme Camii")

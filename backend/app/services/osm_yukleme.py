@@ -17,7 +17,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.metin import tr_normalize
-from app.integrations.diyanet.normalize import icerik_ozeti
+from app.integrations.cami_listesi.normalize import icerik_ozeti
 from app.integrations.temel import DisKaynakHatasi
 from app.models import DisKaynakKaydi
 from app.repositories.ice_aktarma_deposu import IceAktarmaDeposu

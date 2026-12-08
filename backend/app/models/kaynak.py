@@ -1,4 +1,4 @@
-"""Dış veri kaynakları (Diyanet, MetroMescit) ve senkronizasyon kayıtları."""
+"""Dış veri kaynakları (cami listesi, istasyon listesi) ve senkronizasyon kayıtları."""
 
 import uuid
 from datetime import datetime
@@ -11,7 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.temel import Taban, olusturulma_sutunu, secenek_kisiti, uuid_pk
 
 # osm: OpenStreetMap ibadet yeri noktaları (koordinat eşleştirmesi için, ODbL lisanslı)
-DIS_KAYNAKLAR = ("diyanet_harezmi", "metromescit", "osm")
+DIS_KAYNAKLAR = ("cami_listesi", "istasyon_listesi", "osm")
 CALISMA_DURUMLARI = ("calisiyor", "tamamlandi", "basarisiz")
 SORUN_TURLERI = (
     "dogrulama_hatasi",
@@ -61,7 +61,7 @@ class DisKaynakKaydi(Taban):
 
     id: Mapped[uuid.UUID] = uuid_pk()
     kaynak: Mapped[str] = mapped_column(Text, nullable=False)
-    # Diyanet kayıt kimliği vermediği için il + ilçe + normalize(ad) özetinden üretilir
+    # Kaynak kayıt kimliği vermediği için il + ilçe + normalize(ad) özetinden üretilir
     dis_kimlik: Mapped[str] = mapped_column(Text, nullable=False)
     konum_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("konumlar.id", ondelete="SET NULL")

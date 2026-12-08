@@ -1,4 +1,4 @@
-"""Diyanet konumlarına OSM ibadet yeri noktalarından koordinat atayan servis.
+"""Cami listesi konumlarına OSM ibadet yeri noktalarından koordinat atayan servis.
 
 Bu servis koordinatı yalnızca ADAY olarak yazar: `koordinat_durumu = dogrulanmadi`. Bu yüzden
 hiçbir konum haritada görünmez. Hangi güven puanının yayınlanacağına kullanıcı karar verir;
@@ -25,8 +25,8 @@ from app.models import DisKaynakKaydi, Konum
 from app.repositories.ice_aktarma_deposu import IceAktarmaDeposu
 from app.repositories.osm_deposu import OsmDeposu
 from app.services.eslestirme_kurallari import (
-    DiyanetAdayi,
     Eslesme,
+    ListeAdayi,
     OsmAdayi,
     eslestir,
 )
@@ -90,7 +90,7 @@ class KoordinatEslestirmeServisi:
 
             sonuc = eslestir(
                 [
-                    DiyanetAdayi(str(s.konum_id), s.ad, str(s.ilce_id), s.mahalle)
+                    ListeAdayi(str(s.konum_id), s.ad, str(s.ilce_id), s.mahalle)
                     for s in konum_satirlari
                 ],
                 [
@@ -156,11 +156,11 @@ class KoordinatEslestirmeServisi:
         konumlar = {
             k.id: k
             for k in self._oturum.scalars(
-                select(Konum).where(Konum.id.in_([uuid.UUID(e.diyanet.kimlik) for e in eslesmeler]))
+                select(Konum).where(Konum.id.in_([uuid.UUID(e.liste.kimlik) for e in eslesmeler]))
             )
         }
         for e in eslesmeler:
-            konum = konumlar[uuid.UUID(e.diyanet.kimlik)]
+            konum = konumlar[uuid.UUID(e.liste.kimlik)]
             konum.geom = WKTElement(f"POINT({e.osm.boylam} {e.osm.enlem})", srid=4326)
             konum.koordinat_durumu = "dogrulanmadi"
             konum.koordinat_yontemi = YONTEM
@@ -202,9 +202,9 @@ class KoordinatEslestirmeServisi:
                     "benzerlik",
                     "ayni_mahalle",
                     "ilce",
-                    "diyanet_ad",
-                    "diyanet_mahalle",
-                    "diyanet_adres",
+                    "liste_ad",
+                    "liste_mahalle",
+                    "liste_adres",
                     "osm_ad",
                     "osm_mahalle",
                     "enlem",
@@ -213,16 +213,16 @@ class KoordinatEslestirmeServisi:
                     "osm",
                 ]
             )
-            for e in sorted(eslesmeler, key=lambda x: (-x.guven, x.diyanet.ad)):
-                k = konum_bilgisi[e.diyanet.kimlik]
+            for e in sorted(eslesmeler, key=lambda x: (-x.guven, x.liste.ad)):
+                k = konum_bilgisi[e.liste.kimlik]
                 yazici.writerow(
                     [
                         e.guven,
                         f"{e.benzerlik:.2f}",
                         "evet" if e.ayni_mahalle else "hayir",
                         k.ilce_adi,
-                        e.diyanet.ad,
-                        e.diyanet.mahalle or "",
+                        e.liste.ad,
+                        e.liste.mahalle or "",
                         k.adres or "",
                         e.osm.ad,
                         e.osm.mahalle or "",
@@ -233,11 +233,11 @@ class KoordinatEslestirmeServisi:
                     ]
                 )
 
-        eslesen_kimlikler = {e.diyanet.kimlik for e in eslesmeler}
+        eslesen_kimlikler = {e.liste.kimlik for e in eslesmeler}
         rapor.csv_eslesmeyen = klasor / f"koordinat_eslesmeyen_{zaman}.csv"
         with rapor.csv_eslesmeyen.open("w", newline="", encoding="utf-8-sig") as dosya:
             yazici = csv.writer(dosya, delimiter=";")
-            yazici.writerow(["sebep", "ilce", "diyanet_ad", "diyanet_mahalle", "diyanet_adres"])
+            yazici.writerow(["sebep", "ilce", "liste_ad", "liste_mahalle", "liste_adres"])
             for kimlik, k in sorted(konum_bilgisi.items(), key=lambda x: x[1].ad):
                 if kimlik in eslesen_kimlikler:
                     continue

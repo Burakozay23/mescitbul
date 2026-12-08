@@ -18,7 +18,7 @@ down_revision: str | None = "0001"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-# Plaka kodu sırasıyla. Adlar Diyanet verisindeki yazımla aynı tutulur.
+# Plaka kodu sırasıyla. Adlar cami listesindeki yazımla aynı tutulur.
 ILLER: list[tuple[int, str]] = [
     (1, "Adana"),
     (2, "Adıyaman"),
@@ -166,20 +166,20 @@ TESIS_TURLERI: list[tuple[str, str]] = [
 ]
 
 # (anahtar, etiket, açıklama, filtrelenebilir_mi)
-# İlk dokuzu Diyanet tablosundaki sütunlardır (eşleme: app/integrations/diyanet/alan_eslemesi.json).
+# İlk dokuzu cami listesindeki sütunlardır (eşleme: yerel alan eşleme dosyası, git dışı).
 OZELLIKLER: list[tuple[str, str, str, bool]] = [
-    ("kadinlar_bolumu", "Kadınlar için namaz alanı", "Kaynak: Diyanet", True),
-    ("engelli_abdesthanesi", "Engelliler için abdest alma yeri", "Kaynak: Diyanet", True),
-    ("engelli_tuvaleti", "Engelliler için tuvalet", "Kaynak: Diyanet", True),
-    ("tekerlekli_sandalye_girisi", "Tekerlekli sandalye ile giriş", "Kaynak: Diyanet", True),
-    ("isaret_dili_hutbe", "İşaret dili ile hutbe", "Kaynak: Diyanet", False),
-    ("tarihi_cami", "Tarihi cami", "Kaynak: Diyanet", False),
-    ("selatin_cami", "Selatin cami", "Kaynak: Diyanet", False),
-    ("kuran_kursu", "Kur'an kursu", "Kaynak: Diyanet (faaliyet bilgisi, değişebilir)", False),
+    ("kadinlar_bolumu", "Kadınlar için namaz alanı", "Kaynak: cami listesi", True),
+    ("engelli_abdesthanesi", "Engelliler için abdest alma yeri", "Kaynak: cami listesi", True),
+    ("engelli_tuvaleti", "Engelliler için tuvalet", "Kaynak: cami listesi", True),
+    ("tekerlekli_sandalye_girisi", "Tekerlekli sandalye ile giriş", "Kaynak: cami listesi", True),
+    ("isaret_dili_hutbe", "İşaret dili ile hutbe", "Kaynak: cami listesi", False),
+    ("tarihi_cami", "Tarihi cami", "Kaynak: cami listesi", False),
+    ("selatin_cami", "Selatin cami", "Kaynak: cami listesi", False),
+    ("kuran_kursu", "Kur'an kursu", "Kaynak: cami listesi (faaliyet bilgisi, değişebilir)", False),
     (
         "sabah_namazi_bulusmasi",
         "Sabah namazı buluşması",
-        "Kaynak: Diyanet (faaliyet bilgisi, değişebilir)",
+        "Kaynak: cami listesi (faaliyet bilgisi, değişebilir)",
         False,
     ),
     ("abdesthane", "Abdesthane", "Uygulama özelliği; AVM ve istasyon mescitleri için", True),

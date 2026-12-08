@@ -1,0 +1,63 @@
+{
+  "kaynak": "cami_listesi",
+  "not": "Testler için uydurma eşleme; gerçek alan adları yerel dosyadadır.",
+  "istek": {
+    "suzgec": "suzgec",
+    "pano": "pano",
+    "baslangic": "baslangic",
+    "adet": "adet"
+  },
+  "yanit": {
+    "kayitlar": "kayitlar",
+    "toplam": "toplam",
+    "devami_var": "devami"
+  },
+  "temel_alanlar": {
+    "alan-il": "il",
+    "alan-ilce": "ilce",
+    "alan-ad": "ad",
+    "alan-adres": "adres"
+  },
+  "ozellikler": {
+    "alan-tarihi_cami": {
+      "anahtar": "tarihi_cami",
+      "etiket": "Tarihi cami"
+    },
+    "alan-selatin_cami": {
+      "anahtar": "selatin_cami",
+      "etiket": "Selatin cami"
+    },
+    "alan-engelli_abdesthanesi": {
+      "anahtar": "engelli_abdesthanesi",
+      "etiket": "Engelliler için abdest alma yeri"
+    },
+    "alan-engelli_tuvaleti": {
+      "anahtar": "engelli_tuvaleti",
+      "etiket": "Engelliler için tuvalet"
+    },
+    "alan-isaret_dili_hutbe": {
+      "anahtar": "isaret_dili_hutbe",
+      "etiket": "İşaret dili ile hutbe"
+    },
+    "alan-tekerlekli_sandalye_girisi": {
+      "anahtar": "tekerlekli_sandalye_girisi",
+      "etiket": "Tekerlekli sandalye ile giriş"
+    },
+    "alan-sabah_namazi_bulusmasi": {
+      "anahtar": "sabah_namazi_bulusmasi",
+      "etiket": "Sabah namazı buluşması"
+    },
+    "alan-kuran_kursu": {
+      "anahtar": "kuran_kursu",
+      "etiket": "Kur'an kursu"
+    },
+    "alan-kadinlar_bolumu": {
+      "anahtar": "kadinlar_bolumu",
+      "etiket": "Kadınlar için namaz alanı"
+    }
+  },
+  "deger_donusumu": {
+    "Evet": true,
+    "Hayır": false
+  }
+}

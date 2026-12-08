@@ -1,0 +1,44 @@
+{
+  "not": "Testler için uydurma eşleme; gerçek sayfa yapısı yerel dosyadadır.",
+  "sayfa": {
+    "ana_sayfa": "/ana",
+    "hat": "/hatlar/{hat}",
+    "hat_baglantisi_deseni": "href=\"/hatlar/([a-z0-9]+)\"",
+    "gomulu_parca_deseni": "veri\\.ekle\\((\"(?:[^\"\\\\]|\\\\.)*\")\\)"
+  },
+  "bolumler": {
+    "duraklar": "duraklar",
+    "fizikseller": "binalar"
+  },
+  "durak": {
+    "kimlik": "kimlik",
+    "ad": "ad",
+    "sira": "sira",
+    "fiziksel": "fiziksel",
+    "slug": "slug",
+    "kat": "kat",
+    "tarif": "tarif",
+    "notlar": "notlar",
+    "yer_altinda": "yer_altinda",
+    "turnike_cikisi": "turnike_cikisi"
+  },
+  "fiziksel": {
+    "ad": "ad",
+    "durum": "durum",
+    "aktif": "aktif",
+    "dogrulama_kaynagi": "dogrulama_kaynagi",
+    "dogrulama_zamani": "dogrulama_zamani",
+    "abdest": "abdest",
+    "abdest_yeri": "abdest_yeri",
+    "onerilmez": "onerilmez"
+  },
+  "durum_degerleri": {
+    "V": "var",
+    "Y": "yok",
+    "B": "bilinmiyor"
+  },
+  "dogrulama_degerleri": {
+    "yerinde": "yerinde",
+    "bildirim": "bildirim"
+  }
+}

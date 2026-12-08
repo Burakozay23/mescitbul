@@ -1,4 +1,4 @@
-"""MetroMescit'te "mescit var" (yeşil) görünen istasyonları konum olarak içe aktarır.
+"""İstasyon listesinde mescidi olan istasyonları konum olarak içe aktarır.
 
 Akış (her fiziksel istasyon için):
 1. Yalnızca mescidi olan ve hizmette olan istasyonlar alınır; diğerleri yalnızca sayılır.
@@ -7,10 +7,11 @@ Akış (her fiziksel istasyon için):
 3. İlçe ve mahalle noktanın düştüğü OSM sınırından bulunur; il sınırı dışındaysa alınmaz.
 
 Kurallar:
-- Tekrar çalışınca çift kayıt oluşmaz (dış kimlik = MetroMescit fiziksel istasyon kimliği).
+- Tekrar çalışınca çift kayıt oluşmaz (dış kimlik = kaynaktaki fiziksel istasyon kimliği).
 - Konumlar `dogrulanmadi` yazılır (haritada görünmez); yayın ayrı adımdır.
 - Kilitli alanların ve yayınlanmış koordinatların üzerine yazılmaz; çakışma kaydedilir.
-- Artık yeşil görünmeyen istasyonun konumu silinmez; işaretlenir ve sorun olarak kaydedilir.
+- Kaynakta artık mescidi görünmeyen istasyonun konumu silinmez; işaretlenir ve sorun
+  olarak kaydedilir.
 """
 
 import csv
@@ -24,8 +25,8 @@ from typing import Any
 from geoalchemy2 import WKTElement
 from sqlalchemy.orm import Session
 
-from app.integrations.diyanet.normalize import icerik_ozeti
-from app.integrations.metromescit.cozumle import FizikselIstasyon
+from app.integrations.cami_listesi.normalize import icerik_ozeti
+from app.integrations.istasyon_listesi.cozumle import FizikselIstasyon
 from app.integrations.temel import DisKaynakHatasi
 from app.models import DisKaynakKaydi, Konum, KonumOzellikDegeri
 from app.repositories.ice_aktarma_deposu import IceAktarmaDeposu
@@ -37,10 +38,10 @@ from app.services.istasyon_kurallari import (
     osm_istasyonu,
 )
 
-KAYNAK = "metromescit"
+KAYNAK = "istasyon_listesi"
 ABDEST_OZELLIGI = "abdesthane"
 GUNCELLENEN_ALANLAR = ("ad", "tesis_turu_id", "bina_adi", "kat", "tarif", "aciklama")
-DOGRULAMA_ETIKETI = {"verified": "Yerinde doğrulandı", "hearsay": "Kullanıcı bildirimi"}
+DOGRULAMA_ETIKETI = {"yerinde": "Yerinde doğrulandı", "bildirim": "Kullanıcı bildirimi"}
 
 _CSV_BASLIKLARI = [
     "sonuc",
@@ -49,7 +50,7 @@ _CSV_BASLIKLARI = [
     "hatlar",
     "ilce",
     "mahalle",
-    "metromescit_dogrulama",
+    "istasyon_dogrulama",
     "abdest",
     "osm_ad",
     "osm_aday_sayisi",
@@ -65,7 +66,7 @@ def hat_adi(slug: str) -> str:
 
 
 @dataclass
-class MetroMescitRaporu:
+class IstasyonAktarmaRaporu:
     il: str
     kuru_calistirma: bool
     calisma_id: uuid.UUID | None = None
@@ -78,11 +79,11 @@ class MetroMescitRaporu:
 
     def yazdir(self) -> None:
         baslik = "KURU ÇALIŞTIRMA (yazılmadı)" if self.kuru_calistirma else "TAMAMLANDI"
-        print(f"\n=== MetroMescit içe aktarma: {baslik} ===")
+        print(f"\n=== İstasyon mescitleri içe aktarma: {baslik} ===")
         print(f"İl                    : {self.il}")
         print(f"Çalışma kimliği       : {self.calisma_id or '-'}")
         print(f"Fiziksel istasyon     : {self.istasyon}")
-        print(f"Mescidi olan (yeşil)  : {self.mescitli}")
+        print(f"Mescidi olan          : {self.mescitli}")
         print(f"OSM istasyon noktası  : {self.osm_istasyonu}")
         print("Sonuçlar              :")
         for ad, adet in self.sonuc.most_common():
@@ -95,7 +96,7 @@ class MetroMescitRaporu:
         print("Not: Konumlar 'dogrulanmadi' yazıldı; haritada görünmezler.")
 
 
-class MetroMescitAktarmaServisi:
+class IstasyonAktarmaServisi:
     def __init__(self, oturum: Session) -> None:
         self._oturum = oturum
         self._depo = IceAktarmaDeposu(oturum)
@@ -109,8 +110,8 @@ class MetroMescitAktarmaServisi:
         il: str,
         rapor_klasoru: Path | None = None,
         kuru_calistirma: bool = False,
-    ) -> MetroMescitRaporu:
-        rapor = MetroMescitRaporu(il=il, kuru_calistirma=kuru_calistirma)
+    ) -> IstasyonAktarmaRaporu:
+        rapor = IstasyonAktarmaRaporu(il=il, kuru_calistirma=kuru_calistirma)
         satirlar: list[list[Any]] = []
         try:
             self._isle(rapor, istasyonlar, osm_ogeleri, il, satirlar)
@@ -128,7 +129,7 @@ class MetroMescitAktarmaServisi:
 
     def _isle(
         self,
-        rapor: MetroMescitRaporu,
+        rapor: IstasyonAktarmaRaporu,
         istasyonlar: list[FizikselIstasyon],
         osm_ogeleri: list[dict[str, Any]],
         il: str,
@@ -158,7 +159,7 @@ class MetroMescitAktarmaServisi:
         for ist in istasyonlar:
             rapor.istasyon += 1
             if not ist.mescit_var:
-                neden = "acilmamis" if ist.mescit_durumu == "yes" else ist.mescit_durumu
+                neden = "acilmamis" if ist.mescit_durumu == "var" else ist.mescit_durumu
                 rapor.sonuc[f"alinmadi:{neden}"] += 1
                 continue
             rapor.mescitli += 1
@@ -221,7 +222,7 @@ class MetroMescitAktarmaServisi:
                 continue
             kayit.kaynakta_var_mi = False
             kayit.son_calisma_id = calisma.id
-            rapor.sonuc["artik_yesil_degil"] += 1
+            rapor.sonuc["artik_mescitli_degil"] += 1
             self._depo.sorun_ekle(
                 calisma.id,
                 "kaynakta_kayboldu",
@@ -241,7 +242,7 @@ class MetroMescitAktarmaServisi:
 
     def _konumsuz(
         self,
-        rapor: MetroMescitRaporu,
+        rapor: IstasyonAktarmaRaporu,
         calisma_id: uuid.UUID,
         ist: FizikselIstasyon,
         kayit: DisKaynakKaydi | None,
@@ -410,7 +411,7 @@ class MetroMescitAktarmaServisi:
     def _csv_yaz(klasor: Path, satirlar: list[list[Any]]) -> Path:
         klasor.mkdir(parents=True, exist_ok=True)
         zaman = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-        yol = klasor / f"metromescit_{zaman}.csv"
+        yol = klasor / f"istasyon_{zaman}.csv"
         with yol.open("w", newline="", encoding="utf-8-sig") as dosya:
             yazici = csv.writer(dosya, delimiter=";")
             yazici.writerow(_CSV_BASLIKLARI)

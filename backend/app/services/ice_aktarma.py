@@ -1,4 +1,4 @@
-"""Diyanet kayıtlarını veritabanına aktaran servis.
+"""Cami listesi kayıtlarını veritabanına aktaran servis.
 
 Kurallar:
 - Aynı betik tekrar çalışınca çift kayıt oluşmaz (kalıcı dış kimlik ile eşleşir).
@@ -20,12 +20,12 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.metin import tr_normalize
-from app.integrations.diyanet.normalize import icerik_ozeti, normalize_et
+from app.integrations.cami_listesi.normalize import icerik_ozeti, normalize_et
 from app.integrations.temel import DisKaynakHatasi, DogrulamaHatasi, NormalizeKayit
 from app.models import DisKaynakKaydi, Konum, KonumOzellikDegeri
 from app.repositories.ice_aktarma_deposu import IceAktarmaDeposu
 
-KAYNAK = "diyanet_harezmi"
+KAYNAK = "cami_listesi"
 TESIS_TURU = {"cami": "bagimsiz_cami", "mescit": "diger"}
 # Kaynağın güncelleyebileceği konum alanları (kilitli değillerse)
 GUNCELLENEN_ALANLAR = ("ad", "ibadet_yeri_turu", "mahalle", "adres", "ilce_id")
@@ -49,7 +49,7 @@ class IceAktarmaRaporu:
     tur_dagilimi: Counter[str] = field(default_factory=Counter)
 
 
-class DiyanetIceAktarmaServisi:
+class CamiListesiIceAktarmaServisi:
     def __init__(self, oturum: Session) -> None:
         self._oturum = oturum
         self._depo = IceAktarmaDeposu(oturum)

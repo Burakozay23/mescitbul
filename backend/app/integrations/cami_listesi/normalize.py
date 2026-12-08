@@ -1,6 +1,6 @@
-"""Diyanet ham kaydını ortak `NormalizeKayit` biçimine çevirir.
+"""Cami listesi ham kaydını ortak `NormalizeKayit` biçimine çevirir.
 
-Kurallar, 7 Aralık 2026'da indirilen İstanbul verisinin (3.644 kayıt) analizine dayanır:
+Kurallar, İstanbul verisinin (3.644 kayıt) analizine dayanır:
 - Tüm kayıtlarda aynı 13 alan var; özellik değerleri yalnızca "Evet"/"Hayır".
 - Adlar büyük harfle ve kısaltmalı yazılır: "C." (Camii), "MH." (Mahallesi), "MESCİDİ".
 - Aynı ilçede aynı adlı iki kayıt yok; bu yüzden kalıcı kimlik il + ilçe + ad'dan üretilir.
@@ -10,14 +10,11 @@ Kurallar, 7 Aralık 2026'da indirilen İstanbul verisinin (3.644 kayıt) analizi
 import hashlib
 import json
 import re
-from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 from app.core.metin import tr_baslik, tr_buyuk, tr_normalize
+from app.integrations.cami_listesi.esleme import alan_eslemesini_yukle
 from app.integrations.temel import DogrulamaHatasi, NormalizeKayit
-
-ESLEME_DOSYASI = Path(__file__).with_name("alan_eslemesi.json")
 
 # Ad içindeki kısaltmaların açılımı (karşılaştırma büyük harfle yapılır).
 _KISALTMALAR = {
@@ -37,16 +34,8 @@ _MESCIT_KELIMESI = re.compile(r"^\d*\.?MESC[İI]")
 _SONA_BITISIK_CAMI = re.compile(r"(?<=[A-ZÇĞİÖŞÜ]{3})C\.$")
 
 
-@lru_cache
-def alan_eslemesini_yukle(yol: Path = ESLEME_DOSYASI) -> dict[str, Any]:
-    veri = json.loads(yol.read_text(encoding="utf-8"))
-    if not isinstance(veri, dict):
-        raise ValueError(f"{yol} bir JSON nesnesi değil")
-    return veri
-
-
 def dis_kimlik_uret(il: str, ilce: str, ad_ham: str) -> str:
-    """Diyanet kayıt kimliği vermediği için il + ilçe + ham ad özetinden üretilir.
+    """Kaynak kayıt kimliği vermediği için il + ilçe + ham ad özetinden üretilir.
 
     Ham ad kullanılır; görünen adın biçimlendirmesi değişse bile kimlik değişmez.
     """

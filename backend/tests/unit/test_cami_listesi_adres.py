@@ -1,6 +1,6 @@
 import pytest
 
-from app.integrations.diyanet.adres import AdresParcalari, adres_parcala
+from app.integrations.cami_listesi.adres import AdresParcalari, adres_parcala
 
 
 @pytest.mark.parametrize(

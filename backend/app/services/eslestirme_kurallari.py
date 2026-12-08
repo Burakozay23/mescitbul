@@ -1,4 +1,4 @@
-"""Diyanet kaydı ↔ OSM ibadet yeri eşleştirme kuralları (veritabanından bağımsız).
+"""liste kaydı ↔ OSM ibadet yeri eşleştirme kuralları (veritabanından bağımsız).
 
 Yaklaşım (kullanıcıyla kararlaştırıldı, 7 Aralık 2026): "Adresteki mahallede, adı benzeyen bir
 cami var mı?" Aynı ilçe zorunlu; aynı mahalle güçlü kanıt; ad benzerliği trigram ile ölçülür.
@@ -166,8 +166,8 @@ def kapsama_benzerligi(ad1: str, ad2: str, yer_adlari: frozenset[str] = frozense
 def guven_puani(benzerlik_: float, ayni_mahalle: bool, tekil: bool) -> int | None:
     """Açıklanabilir basamaklar; None = aday değil.
 
-    tekil: ilçede bu Diyanet kaydına güçlü benzeyen tek OSM noktası bu ve bu OSM noktasına
-    güçlü benzeyen tek Diyanet kaydı bu (mahalle sınırları uyuşmasa bile anlamlı kanıt).
+    tekil: ilçede bu liste kaydına güçlü benzeyen tek OSM noktası bu ve bu OSM noktasına
+    güçlü benzeyen tek liste kaydı bu (mahalle sınırları uyuşmasa bile anlamlı kanıt).
     """
     if ayni_mahalle and benzerlik_ >= TAM_BENZERLIK:
         return 95
@@ -183,7 +183,7 @@ def guven_puani(benzerlik_: float, ayni_mahalle: bool, tekil: bool) -> int | Non
 
 
 @dataclass(frozen=True)
-class DiyanetAdayi:
+class ListeAdayi:
     kimlik: str
     ad: str
     ilce_id: str
@@ -202,7 +202,7 @@ class OsmAdayi:
 
 @dataclass(frozen=True)
 class Eslesme:
-    diyanet: DiyanetAdayi
+    liste: ListeAdayi
     osm: OsmAdayi
     benzerlik: float
     ayni_mahalle: bool
@@ -213,10 +213,10 @@ class Eslesme:
 @dataclass
 class EslestirmeSonucu:
     eslesmeler: list[Eslesme]
-    belirsiz: list[str]  # eşit güçte birden fazla aday yüzünden eşleştirilmeyen Diyanet kimlikleri
+    belirsiz: list[str]  # eşit güçte birden fazla aday yüzünden eşleştirilmeyen liste kimlikleri
 
 
-def eslestir(diyanetler: list[DiyanetAdayi], osmler: list[OsmAdayi]) -> EslestirmeSonucu:
+def eslestir(listeler: list[ListeAdayi], osmler: list[OsmAdayi]) -> EslestirmeSonucu:
     """İlçe ilçe aday çiftlerini puanlar, en güçlüden başlayarak bire bir eşleştirir."""
     osm_ilcede: dict[str, list[OsmAdayi]] = defaultdict(list)
     for o in osmler:
@@ -224,14 +224,14 @@ def eslestir(diyanetler: list[DiyanetAdayi], osmler: list[OsmAdayi]) -> Eslestir
 
     adaylar: list[Eslesme] = []
     belirsiz: set[str] = set()
-    diyanet_ilcede: dict[str, list[DiyanetAdayi]] = defaultdict(list)
-    for d in diyanetler:
-        diyanet_ilcede[d.ilce_id].append(d)
+    liste_ilcede: dict[str, list[ListeAdayi]] = defaultdict(list)
+    for d in listeler:
+        liste_ilcede[d.ilce_id].append(d)
 
-    for ilce_id, ilce_diyanet in diyanet_ilcede.items():
+    for ilce_id, ilce_liste in liste_ilcede.items():
         ilce_osm = osm_ilcede.get(ilce_id, [])
         puanlar = {
-            (d.kimlik, o.kimlik): ad_benzerligi(d.ad, o.ad) for d in ilce_diyanet for o in ilce_osm
+            (d.kimlik, o.kimlik): ad_benzerligi(d.ad, o.ad) for d in ilce_liste for o in ilce_osm
         }
         guclu_d: dict[str, int] = defaultdict(int)
         guclu_o: dict[str, int] = defaultdict(int)
@@ -239,7 +239,7 @@ def eslestir(diyanetler: list[DiyanetAdayi], osmler: list[OsmAdayi]) -> Eslestir
             if b >= GUCLU_BENZERLIK:
                 guclu_d[dk] += 1
                 guclu_o[ok] += 1
-        for d in ilce_diyanet:
+        for d in ilce_liste:
             d_adaylari: list[Eslesme] = []
             for o in ilce_osm:
                 b = puanlar[(d.kimlik, o.kimlik)]
@@ -260,7 +260,7 @@ def eslestir(diyanetler: list[DiyanetAdayi], osmler: list[OsmAdayi]) -> Eslestir
                 continue
             adaylar.extend(d_adaylari)
 
-    # Bir OSM noktasına iki farklı Diyanet kaydı eşit güçte talipse hiçbirine verilmez
+    # Bir OSM noktasına iki farklı liste kaydı eşit güçte talipse hiçbirine verilmez
     osm_talipleri: dict[str, list[Eslesme]] = defaultdict(list)
     for e in adaylar:
         osm_talipleri[e.osm.kimlik].append(e)
@@ -268,21 +268,21 @@ def eslestir(diyanetler: list[DiyanetAdayi], osmler: list[OsmAdayi]) -> Eslestir
     for talipler in osm_talipleri.values():
         en_iyi = max((e.guven, round(e.benzerlik, 9)) for e in talipler)
         enler = [e for e in talipler if (e.guven, round(e.benzerlik, 9)) == en_iyi]
-        if len({e.diyanet.kimlik for e in enler}) >= 2:
+        if len({e.liste.kimlik for e in enler}) >= 2:
             for e in enler:
-                cekismeli.add((e.diyanet.kimlik, e.osm.kimlik))
-                belirsiz.add(e.diyanet.kimlik)
+                cekismeli.add((e.liste.kimlik, e.osm.kimlik))
+                belirsiz.add(e.liste.kimlik)
 
     adaylar.sort(key=lambda e: (e.guven, e.benzerlik), reverse=True)
     kullanilan_d: set[str] = set()
     kullanilan_o: set[str] = set()
     eslesmeler: list[Eslesme] = []
     for e in adaylar:
-        if (e.diyanet.kimlik, e.osm.kimlik) in cekismeli:
+        if (e.liste.kimlik, e.osm.kimlik) in cekismeli:
             continue
-        if e.diyanet.kimlik in kullanilan_d or e.osm.kimlik in kullanilan_o:
+        if e.liste.kimlik in kullanilan_d or e.osm.kimlik in kullanilan_o:
             continue
-        kullanilan_d.add(e.diyanet.kimlik)
+        kullanilan_d.add(e.liste.kimlik)
         kullanilan_o.add(e.osm.kimlik)
         eslesmeler.append(e)
     return EslestirmeSonucu(eslesmeler=eslesmeler, belirsiz=sorted(belirsiz - kullanilan_d))
