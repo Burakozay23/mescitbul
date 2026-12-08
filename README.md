@@ -37,19 +37,34 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 
 ## Şu an çalışanlar
 
+**Altyapı**
 - Veritabanı şeması (16 tablo) ve göçler; il/ilçe tohum verisi
 - Türkçe karakterlere duyarsız arama için `tr_normalize()` SQL fonksiyonu
 - API sağlık uç noktaları (`/api/v1/saglik`, `/api/v1/saglik/hazir`)
 - Yönetim panelinde sunucu durumu göstergesi
-- Dış kaynaktan cami verisi içe aktarma: sayfalı ve nazik indirme, ham verinin saklanması,
-  Türkçe ad normalleştirme, tekrar çalıştırılabilir (çift kayıt üretmez), kullanıcı düzeltmelerini
-  ezmeyen eşitleme ve sorun raporu
-- OpenStreetMap ilçe/mahalle sınırları ve ibadet yeri noktalarıyla koordinat eşleştirmesi
-  (mahalle + ad benzerliği, güven puanı; belirsiz durumda eşleştirme yapılmaz)
+- Mobil uygulamada üç sekmeli iskelet: Harita · Namaz Vakitleri · Profil
+
+**Veri hattı** (her adım tekrar çalıştırılabilir, çift kayıt üretmez, ham veriyi saklar)
+1. **İçe aktarma:** dış kaynaktan cami listesi; sayfalı ve nazik indirme, Türkçe ad
+   normalleştirme, kullanıcı düzeltmelerini ezmeyen eşitleme ve sorun raporu.
+2. **Koordinat eşleştirme:** OpenStreetMap ilçe/mahalle sınırları ve ibadet yeri noktalarıyla
+   mahalle + ad benzerliği; her koordinata 0–100 güven puanı verilir, belirsiz durumda eşleştirme
+   yapılmaz.
+3. **Adres ile koordinat:** eşleşmeyen kayıtların adresi kendi barındırdığımız geokodlayıcıyla
+   (Nominatim) noktaya çevrilir ve yakındaki, adı benzeyen OSM camisi aranır.
+4. **İstasyon mescitleri:** metro ve Marmaray istasyonlarındaki mescitler; konum, aynı adlı ve
+   aynı türdeki (metro/tren) OSM istasyon noktasından, gerekirse hattaki komşu duraklara
+   bakılarak bulunur.
+5. **Yayın:** yalnızca güven eşiğini geçen ve kontrol edilen kayıtlar haritada görünür; her
+   yayın silinemeyen denetim kaydına yazılır ve geri alınabilir.
+
+Geliştirme veritabanında şu an **2.118** yer haritada görünür durumda (2.081 cami/mescit +
+37 istasyon mescidi).
+
+**Kalite:** backend'de 237 test (birim + gerçek PostGIS'e karşı entegrasyon), ruff ve mypy
+(strict); Flutter widget testleri.
 
 Harita verisi: © OpenStreetMap katkıcıları (ODbL).
-- Mobil uygulamada üç sekmeli iskelet: Harita · Namaz Vakitleri · Profil
-- Backend testleri (birim + gerçek PostGIS'e karşı entegrasyon) ve Flutter widget testleri
 
 ## Gereksinimler
 
@@ -78,6 +93,13 @@ docker compose ps        # "healthy" görünmeli
 
 `infrastructure/docker/veritabani/init` içindeki betik, konteyner ilk kez oluşturulurken testler
 için ayrı bir `mescitbul_test` veritabanı açar.
+
+İsteğe bağlı: adres ile koordinat bulma adımı için kendi geokodlayıcımız (ilk açılışta İstanbul
+verisini indirip içe aktarır, uzun sürer):
+
+```powershell
+docker compose --profile geokod up -d geokodlayici
+```
 
 ### 3. Backend
 

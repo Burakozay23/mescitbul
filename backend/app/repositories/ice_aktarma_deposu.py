@@ -39,6 +39,9 @@ class IceAktarmaDeposu:
                 harita[tr_normalize(ad)] = ilce.id
         return harita
 
+    def ilce_adlari(self, il_id: int) -> dict[uuid.UUID, str]:
+        return {i.id: i.ad for i in self._oturum.scalars(select(Ilce).where(Ilce.il_id == il_id))}
+
     def tesis_turu_kimligi(self, anahtar: str) -> int:
         kimlik = self._oturum.scalar(select(TesisTuru.id).where(TesisTuru.anahtar == anahtar))
         if kimlik is None:

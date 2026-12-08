@@ -5,6 +5,7 @@ Her çalıştırma silinemeyen denetim kaydına yazılır.
 Kullanım (backend klasöründe):
     python -m scripts.koordinat_yayinla --esik 65 --diyanet-dogrula --kuru-calistirma
     python -m scripts.koordinat_yayinla --il "İstanbul" --esik 65 --diyanet-dogrula
+    python -m scripts.koordinat_yayinla --esik 65 --metromescit-dogrula   # istasyon mescitleri
     python -m scripts.koordinat_yayinla --il "İstanbul" --geri-al       # yayından kaldır
 """
 
@@ -27,6 +28,11 @@ def main() -> int:
         action="store_true",
         help="Diyanet kaynaklı kayıtları 'var olduğu doğrulanmış' say",
     )
+    ayristirici.add_argument(
+        "--metromescit-dogrula",
+        action="store_true",
+        help="MetroMescit istasyon mescitlerini 'var olduğu doğrulanmış' say (kullanıcı onayıyla)",
+    )
     ayristirici.add_argument("--geri-al", action="store_true", help="OSM yayınını geri al")
     ayristirici.add_argument("--kuru-calistirma", action="store_true")
     arg = ayristirici.parse_args()
@@ -43,6 +49,7 @@ def main() -> int:
                     il=arg.il,
                     esik=arg.esik,
                     diyanet_kayitlarini_dogrula=arg.diyanet_dogrula,
+                    metromescit_kayitlarini_dogrula=arg.metromescit_dogrula,
                     kuru_calistirma=arg.kuru_calistirma,
                 )
     except (DisKaynakHatasi, ValueError) as hata:

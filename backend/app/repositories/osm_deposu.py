@@ -117,6 +117,64 @@ class OsmDeposu:
             )
         )
 
+    def adres_adaylari(self, il_id: int) -> list[Any]:
+        """2C'ye açık konumlar: koordinatı yok ya da önceki 2C sonucu (geokod veya adres
+        aşamasında OSM eşleşmesi) olan, yayınlanmamış Diyanet konumları.
+
+        2B'nin (mahalle + ad) bulduğu eşleşmelere, kullanıcı/yönetici koordinatlarına ve
+        kilitli konumlara dokunulmaz.
+        """
+        return list(
+            self._oturum.execute(
+                text(
+                    "SELECT k.id AS konum_id, k.ad, k.adres, k.mahalle, i.ad AS ilce_adi "
+                    "FROM konumlar k "
+                    "JOIN ilceler i ON i.id = k.ilce_id "
+                    "JOIN dis_kaynak_kayitlari dk "
+                    "  ON dk.konum_id = k.id AND dk.kaynak = 'diyanet_harezmi' "
+                    "WHERE k.il_id = :il_id AND k.durum = 'aktif' "
+                    "AND k.koordinat_durumu <> 'dogrulandi' "
+                    "AND NOT ('geom' = ANY(k.kilitli_alanlar)) "
+                    "AND (k.koordinat_yontemi IS NULL "
+                    "  OR k.koordinat_yontemi = 'geokod' "
+                    "  OR (k.koordinat_yontemi = 'osm_eslesme' AND EXISTS ("
+                    "    SELECT 1 FROM dis_kaynak_kayitlari o WHERE o.kaynak = 'osm' "
+                    "    AND o.konum_id = k.id "
+                    "    AND o.normalize_veri->'eslesme'->>'asama' = 'adres')))"
+                ),
+                {"il_id": il_id},
+            )
+        )
+
+    def yakin_osm_camileri(
+        self, il_id: int, enlem: float, boylam: float, yaricap_m: float
+    ) -> list[Any]:
+        """Noktaya yarıçap içindeki, henüz bir konuma bağlanmamış OSM camileri (metre)."""
+        return list(
+            self._oturum.execute(
+                text(
+                    "WITH n AS (SELECT ST_SetSRID(ST_MakePoint(:boylam, :enlem), 4326)::geography"
+                    " AS p), "
+                    "o AS (SELECT dis_kimlik, normalize_veri->>'ad' AS ad, "
+                    "  (normalize_veri->>'enlem')::float AS enlem, "
+                    "  (normalize_veri->>'boylam')::float AS boylam "
+                    "  FROM dis_kaynak_kayitlari "
+                    "  WHERE kaynak = 'osm' AND kaynakta_var_mi AND konum_id IS NULL "
+                    "  AND (normalize_veri->>'il_id')::int = :il_id "
+                    "  AND coalesce(normalize_veri->>'ad', '') <> '' "
+                    "  AND NOT (normalize_veri->>'cemevi')::boolean) "
+                    "SELECT o.dis_kimlik, o.ad, o.enlem, o.boylam, "
+                    "  ST_Distance(n.p, "
+                    "    ST_SetSRID(ST_MakePoint(o.boylam, o.enlem), 4326)::geography)"
+                    "  AS mesafe_m "
+                    "FROM o, n "
+                    "WHERE ST_DWithin(n.p, ST_SetSRID(ST_MakePoint(o.boylam, o.enlem), 4326)"
+                    "  ::geography, :yaricap)"
+                ),
+                {"il_id": il_id, "enlem": enlem, "boylam": boylam, "yaricap": yaricap_m},
+            )
+        )
+
     def nokta_konumu(self, il_id: int, enlem: float, boylam: float) -> NoktaKonumu:
         satir = self._oturum.execute(
             text(

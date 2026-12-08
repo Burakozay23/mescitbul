@@ -23,5 +23,38 @@ services:
       timeout: 5s
       retries: 10
 
+  # Kendi barındırdığımız adres → koordinat servisi (OpenStreetMap Nominatim).
+  # Yalnızca içe aktarma betikleri kullanır; uygulama çalışırken gerekmez.
+  # Ayrı profilde olduğu için "docker compose up" onu BAŞLATMAZ:
+  #   docker compose --profile geokod up -d geokodlayici
+  # İlk açılışta Türkiye OSM verisini indirip içe aktarır (uzun sürer); veri birimde kalır.
+  # Veri ODbL lisanslıdır: © OpenStreetMap katkıcıları.
+  geokodlayici:
+    image: mediagis/nominatim:5.3
+    container_name: mescitbul-geokodlayici
+    profiles: ["geokod"]
+    restart: "no"
+    shm_size: "2gb"
+    environment:
+      PBF_URL: ${NOMINATIM_PBF_URL:-https://download.geofabrik.de/europe/turkey-latest.osm.pbf}
+      # Adres aramaya yeten en hafif içe aktarma biçimi (ilgi noktalarını almaz)
+      IMPORT_STYLE: address
+      IMPORT_WIKIPEDIA: "false"
+      THREADS: "8"
+      NOMINATIM_PASSWORD: ${NOMINATIM_SIFRE:?NOMINATIM_SIFRE .env dosyasında tanımlı olmalı}
+      # Varsayılanlar büyük sunucular içindir (ör. 10GB bakım belleği); Docker Desktop'ın
+      # 8 GB'lık sanal makinesine sığacak şekilde küçültüldü.
+      POSTGRES_SHARED_BUFFERS: 1GB
+      POSTGRES_MAINTENANCE_WORK_MEM: 1GB
+      POSTGRES_AUTOVACUUM_WORK_MEM: 256MB
+      POSTGRES_WORK_MEM: 50MB
+      POSTGRES_EFFECTIVE_CACHE_SIZE: 4GB
+    ports:
+      # Yalnızca bu bilgisayardan erişilebilir
+      - "127.0.0.1:${NOMINATIM_PORT:-8088}:8080"
+    volumes:
+      - geokodlayici_verisi:/var/lib/postgresql/16/main
+
 volumes:
   veritabani_verisi:
+  geokodlayici_verisi:

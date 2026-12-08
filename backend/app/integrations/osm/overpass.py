@@ -49,6 +49,20 @@ def ibadet_yeri_sorgusu(il: str) -> str:
     )
 
 
+def istasyon_sorgusu(il: str) -> str:
+    """Raylı sistem istasyonları (metro, Marmaray, tren). Planlanan (proposed) istasyonlar hariç.
+
+    Doğrulanan yapı (8 Aralık 2026, İstanbul): metro `station=subway`, Marmaray `train=yes` +
+    `network=Marmaray`; aynı adlı istasyonun her hattı ayrı nokta olabilir.
+    """
+    return (
+        "[out:json][timeout:300];"
+        + _il_alani(il)
+        + 'nwr["railway"~"^(station|halt)$"](area.il);'
+        + "out center tags;"
+    )
+
+
 class OverpassIstemcisi:
     def __init__(
         self,

@@ -8,6 +8,7 @@ Emin olunamayan durumda (eşit güçte iki aday) eşleştirme YAPILMAZ.
 import re
 from collections import defaultdict
 from dataclasses import dataclass
+from itertools import pairwise
 
 from app.core.metin import tr_normalize
 
@@ -100,6 +101,66 @@ def ad_benzerligi(ad1: str, ad2: str) -> float:
         ),
         default=0.0,
     )
+
+
+# Kapsama ölçüsünde ayırt edici sayılmayan kelimeler
+_ONVAN_KELIMELERI = frozenset({"hazreti", "mosque"})
+_GENEL_KELIMELER = frozenset({"yeni", "eski", "merkez", "ulu", "buyuk", "kucuk", "carsi", "cami"})
+
+
+def _kapsama_kelimeleri(ad: str) -> list[str]:
+    """Addaki mahalle öneki atılır: 'Örnek Mahallesi Deneme Camii' → ['deneme']."""
+    kelimeler = _kelimeler(_PARANTEZ_ICI.sub(" ", ad))
+    son_mahalle = max((i for i, k in enumerate(kelimeler) if k in _MAHALLE_KELIMELERI), default=-1)
+    return [k for k in kelimeler[son_mahalle + 1 :] if k not in _TUR_KELIMELERI | _ONVAN_KELIMELERI]
+
+
+def yer_kelimeleri(*adlar: str | None) -> frozenset[str]:
+    """Mahalle/ilçe adlarının kelimeleri: 'Güzelyalı Mahallesi' → {'guzelyali'}."""
+    return frozenset(
+        k for ad in adlar if ad for k in _kelimeler(ad) if k not in _MAHALLE_KELIMELERI
+    )
+
+
+# Yumuşama/sertleşme yazım farkları: 'alaaddin' ↔ 'alaattin', 'mehmed' ↔ 'mehmet'
+_SES_KATLAMA = str.maketrans({"d": "t", "b": "p"})
+
+
+def _kelime_uyar(a: str, b: str) -> bool:
+    """Aynı kelime mi? 'alaaddin' ↔ 'alaattin' (yazım farkı), 'mustafa' ↔ 'mustafapasa'
+    (bitişik yazım; kısa kelime uzunun başında ve en az %60'ı olmalı: 'sofu' ↔ 'sofular' değil)."""
+    if a == b or a.translate(_SES_KATLAMA) == b.translate(_SES_KATLAMA):
+        return True
+    kisa, uzun = sorted((a, b), key=len)
+    if len(kisa) >= 4 and uzun.startswith(kisa) and len(kisa) / len(uzun) >= 0.6:
+        return True
+    return benzerlik(a, b) >= 0.5
+
+
+def kapsama_benzerligi(ad1: str, ad2: str, yer_adlari: frozenset[str] = frozenset()) -> float:
+    """Kısa adın ayırt edici kelimelerinin ne kadarı uzun adda var (0–1).
+
+    'Deneme Mesih Paşa Camii' ↔ 'Deneme Camii' = 1.0; trigram bu durumda düşük kalır çünkü
+    adlardan biri diğerine semt/kurucu adı ekler. Genel kelimeler ('Merkez', 'Yeni') ve
+    yer_adlari (konumun mahalle/ilçe adı) ayırt edici sayılmaz: 'Örnek Ömer Hekim Camii' ↔
+    'Örnek Merkez Camii' (Örnek = mahalle) eşleşmez.
+    Yalnızca konum kanıtı (2C: adres noktasına yakınlık) olan yerde kullanılır.
+    """
+    k1, k2 = _kapsama_kelimeleri(ad1), _kapsama_kelimeleri(ad2)
+    if not k1 or not k2:
+        return 0.0
+    kisa, uzun = sorted((k1, k2), key=len)
+    ayirt_edici = [
+        k for k in kisa if k not in _GENEL_KELIMELER and k not in yer_adlari and len(k) >= 3
+    ]
+    if not ayirt_edici:
+        return 0.0
+    if len(kisa) >= 2 and "".join(kisa) in "".join(uzun):
+        return 1.0  # 'serpme evler' ↔ 'kaynarca serpmeevler'
+    # Bitişik yazılmış ikililer de denenir: 'denemeevler' ↔ 'deneme evler'
+    uzun_bicimler = uzun + [a + b for a, b in pairwise(uzun)]
+    bulunan = sum(1 for k in ayirt_edici if any(_kelime_uyar(k, u) for u in uzun_bicimler))
+    return bulunan / len(ayirt_edici)
 
 
 def guven_puani(benzerlik_: float, ayni_mahalle: bool, tekil: bool) -> int | None:

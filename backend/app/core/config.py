@@ -45,6 +45,13 @@ class Ayarlar(BaseSettings):
     diyanet_il_filtre_alani: str | None = None
     diyanet_ilce_filtre_alani: str | None = None
 
+    # MetroMescit sitesinin adresi (yalnızca scripts/import_metromescit.py okur; yerel .env).
+    metromescit_url: str | None = None
+
+    # Kendi barındırdığımız Nominatim (docker compose --profile geokod). Yalnızca içe aktarma
+    # betikleri kullanır.
+    nominatim_url: str = "http://127.0.0.1:8088"
+
     @property
     def cors_kaynak_listesi(self) -> list[str]:
         return [k.strip() for k in self.cors_izinli_kaynaklar.split(",") if k.strip()]

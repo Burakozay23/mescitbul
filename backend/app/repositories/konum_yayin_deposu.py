@@ -23,11 +23,15 @@ class KonumYayinDeposu:
 
     def diyanet_kayitlarini_dogrula(self, il_id: int) -> int:
         """Diyanet kaynaklı, henüz doğrulanmamış aktif konumları 'dogrulandi' yapar."""
+        return self.kaynak_kayitlarini_dogrula(il_id, DIYANET_KAYNAGI)
+
+    def kaynak_kayitlarini_dogrula(self, il_id: int, kaynak: str) -> int:
+        """Verilen kaynaktan gelen, henüz doğrulanmamış aktif konumları 'dogrulandi' yapar."""
         sonuc = self._oturum.execute(
             update(Konum)
             .where(
                 Konum.il_id == il_id,
-                Konum.kaynak == DIYANET_KAYNAGI,
+                Konum.kaynak == kaynak,
                 Konum.durum == "aktif",
                 Konum.dogrulama_durumu == "dogrulanmadi",
             )
