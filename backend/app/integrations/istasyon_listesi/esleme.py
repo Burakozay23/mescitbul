@@ -9,10 +9,9 @@ Beklenen yapı:
       "sayfa": {"ana_sayfa": "...", "hat": ".../{hat}", "hat_baglantisi_deseni": "<regex>",
                 "gomulu_parca_deseni": "<regex; 1. grup JSON metni>"},
       "bolumler": {"duraklar": "...", "fizikseller": "..."},
-      "durak": {"kimlik", "ad", "sira", "fiziksel", "slug", "kat", "tarif", "notlar",
-                "yer_altinda", "turnike_cikisi"},
+      "durak": {"kimlik", "ad", "sira", "fiziksel", "yer_altinda", "turnike_cikisi"},
       "fiziksel": {"ad", "durum", "aktif", "dogrulama_kaynagi", "dogrulama_zamani", "abdest",
-                   "abdest_yeri", "onerilmez"},
+                   "onerilmez"},
       "durum_degerleri": {"<kaynaktaki>": "var" | "yok" | "bilinmiyor"},
       "dogrulama_degerleri": {"<kaynaktaki>": "yerinde" | "bildirim"}
     }

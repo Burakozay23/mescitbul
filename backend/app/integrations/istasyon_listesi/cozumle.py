@@ -4,6 +4,8 @@ Her hat sayfasında iki bölüm vardır: hattaki duraklar (sıralı) ve fiziksel
 (birden çok hattın paylaştığı bina; mescit bilgisi burada). Sayfa yapısı ve alan adları
 kaynağa özgüdür ve yerel eşleme dosyasından gelir (`esleme.py`).
 
+Yalnızca olgular alınır (mescit var mı, abdest imkânı, yer altında mı, turnike çıkışı
+gerekir mi); kaynağın yazdığı tarif ve açıklama metinleri alınmaz.
 Koordinat yok; koordinat OSM istasyon noktalarından bulunur.
 """
 
@@ -56,16 +58,11 @@ class FizikselIstasyon:
     dogrulama_kaynagi: str | None  # "yerinde" | "bildirim"
     dogrulama_zamani: str | None
     abdest: bool | None
-    abdest_yeri: str | None
     namaz_onerilmez: bool
     hatlar: list[str] = field(default_factory=list)
     # Hat → o hattaki önceki/sonraki durağın adı (aynı adlı istasyonları ayırt etmek için)
     komsular: dict[str, list[str]] = field(default_factory=dict)
-    # Durak metinleri: hangi hattın kaydında doluysa oradan alınır
-    durak_slug: str | None = None
-    kat: str | None = None
-    tarif: str | None = None
-    notlar: str | None = None
+    # Durak bilgisi: hangi hattın kaydında doluysa oradan alınır
     yer_altinda: bool | None = None
     turnike_cikisi: bool | None = None
 
@@ -83,14 +80,9 @@ class FizikselIstasyon:
             "dogrulama_kaynagi": self.dogrulama_kaynagi,
             "dogrulama_zamani": self.dogrulama_zamani,
             "abdest": self.abdest,
-            "abdest_yeri": self.abdest_yeri,
             "namaz_onerilmez": self.namaz_onerilmez,
             "hatlar": list(self.hatlar),
             "komsular": {h: list(k) for h, k in self.komsular.items()},
-            "durak_slug": self.durak_slug,
-            "kat": self.kat,
-            "tarif": self.tarif,
-            "notlar": self.notlar,
             "yer_altinda": self.yer_altinda,
             "turnike_cikisi": self.turnike_cikisi,
         }
@@ -142,7 +134,6 @@ def fiziksel_istasyonlar(
                     ),
                     dogrulama_zamani=_metin(fiziksel.get(f["dogrulama_zamani"])),
                     abdest=_mantiksal(fiziksel.get(f["abdest"])),
-                    abdest_yeri=_metin(fiziksel.get(f["abdest_yeri"])),
                     namaz_onerilmez=fiziksel.get(f["onerilmez"]) is True,
                 )
                 sonuc[kimlik] = istasyon
@@ -156,12 +147,8 @@ def fiziksel_istasyonlar(
 
 
 def _eksikleri_doldur(istasyon: FizikselIstasyon, durak: dict[str, Any], d: dict[str, str]) -> None:
-    """Durak metinleri bazen yalnızca bir hattın kaydında dolu; ilk dolu değer alınır."""
+    """Durak bilgisi bazen yalnızca bir hattın kaydında dolu; ilk dolu değer alınır."""
     gelen = {
-        "durak_slug": _metin(durak.get(d["slug"])),
-        "kat": _metin(durak.get(d["kat"])),
-        "tarif": _metin(durak.get(d["tarif"])),
-        "notlar": _metin(durak.get(d["notlar"])),
         "yer_altinda": _mantiksal(durak.get(d["yer_altinda"])),
         "turnike_cikisi": _mantiksal(durak.get(d["turnike_cikisi"])),
     }

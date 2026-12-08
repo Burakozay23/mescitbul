@@ -20,10 +20,6 @@ def durak(kimlik: str, ad: str, sira: int, fiziksel: str, **alanlar: Any) -> dic
         "ad": ad,
         "sira": sira,
         "fiziksel": fiziksel,
-        "slug": f"{ad.lower()}-durak",
-        "kat": None,
-        "tarif": None,
-        "notlar": None,
         "yer_altinda": True,
         "turnike_cikisi": None,
         **alanlar,
@@ -34,7 +30,6 @@ def fiziksel(kimlik: str, ad: str, durum: str = "V", **alanlar: Any) -> dict[str
     return {
         "ad": ad,
         "abdest": None,
-        "abdest_yeri": None,
         "dogrulama_zamani": "2026-04-01T00:00:00+00:00",
         "durum": durum,
         "onerilmez": False,
@@ -80,13 +75,13 @@ FIZIKSELLER = [
 def hat_sayfalari() -> dict[str, str]:
     m1 = [
         durak("d1", "Örnek Çarşı", 0, "f-ornek"),
-        durak("d2", "Deneme", 1, "f-deneme", kat="1 kat yukarıda"),
+        durak("d2", "Deneme", 1, "f-deneme", turnike_cikisi=True),
         durak("d3", "Kıyı", 2, "f-kiyi"),
         durak("d4", "Uzak", 3, "f-uzak"),
         durak("d5", "Kayıp", 4, "f-kayip"),
     ]
     mr = [
-        durak("r1", "Deneme", 0, "f-deneme", notlar="Turnikeden çıkın"),
+        durak("r1", "Deneme", 0, "f-deneme", tarif="Turnikeden çıkın"),
         durak("r2", "Sahil", 1, "f-sahil"),
     ]
     return {"mr": hat_sayfasi(mr, FIZIKSELLER), "m1": hat_sayfasi(m1, FIZIKSELLER)}

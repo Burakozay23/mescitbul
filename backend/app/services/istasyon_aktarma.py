@@ -40,7 +40,9 @@ from app.services.istasyon_kurallari import (
 
 KAYNAK = "istasyon_listesi"
 ABDEST_OZELLIGI = "abdesthane"
-GUNCELLENEN_ALANLAR = ("ad", "tesis_turu_id", "bina_adi", "kat", "tarif", "aciklama")
+# Kaynağın yazdığı tarif/açıklama metinleri alınmaz; kat, tarif ve açıklama alanları
+# yönetici veya kullanıcı katkısıyla (kendi cümleleriyle) doldurulur.
+GUNCELLENEN_ALANLAR = ("ad", "tesis_turu_id", "bina_adi")
 DOGRULAMA_ETIKETI = {"yerinde": "Yerinde doğrulandı", "bildirim": "Kullanıcı bildirimi"}
 
 _CSV_BASLIKLARI = [
@@ -182,9 +184,6 @@ class IstasyonAktarmaServisi:
                 "ad": f"{ist.ad} İstasyonu Mescidi",
                 "tesis_turu_id": tesis_id,
                 "bina_adi": f"{ist.ad} İstasyonu ({', '.join(map(hat_adi, ist.hatlar))})",
-                "kat": ist.kat,
-                "tarif": ist.tarif,
-                "aciklama": ist.notlar,
             }
             konum = self._depo.konum(kayit.konum_id) if kayit and kayit.konum_id else None
             if konum is None:

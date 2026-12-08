@@ -15,10 +15,6 @@
     "ad": "ad",
     "sira": "sira",
     "fiziksel": "fiziksel",
-    "slug": "slug",
-    "kat": "kat",
-    "tarif": "tarif",
-    "notlar": "notlar",
     "yer_altinda": "yer_altinda",
     "turnike_cikisi": "turnike_cikisi"
   },
@@ -29,7 +25,6 @@
     "dogrulama_kaynagi": "dogrulama_kaynagi",
     "dogrulama_zamani": "dogrulama_zamani",
     "abdest": "abdest",
-    "abdest_yeri": "abdest_yeri",
     "onerilmez": "onerilmez"
   },
   "durum_degerleri": {

@@ -47,8 +47,10 @@ def test_fiziksel_istasyonlar() -> None:
     assert deneme.hatlar == ["mr", "m1"]
     assert deneme.mescit_var and deneme.abdest is True
     # Metinler hangi hattın kaydında doluysa oradan alınır
-    assert deneme.notlar == "Turnikeden çıkın"
-    assert deneme.kat == "1 kat yukarıda"
+    # Durak bilgisi hangi hattın kaydında doluysa oradan alınır
+    assert deneme.turnike_cikisi is True
+    # Kaynağın yazdığı tarif metni alınmaz
+    assert "Turnikeden" not in str(deneme.sozluk())
     assert deneme.komsular == {"mr": ["Sahil"], "m1": ["Örnek Çarşı", "Kıyı"]}
 
     assert not istasyonlar["Örnek Çarşı"].mescit_var  # durum "yok"

@@ -80,7 +80,7 @@ def test_mescitli_istasyonlar_eklenir(oturum: Session, tmp_path: Path) -> None:
     assert deneme.ibadet_yeri_turu == "mescit"
     assert deneme.kaynak == "istasyon_listesi"
     assert deneme.bina_adi == "Deneme İstasyonu (Marmaray, M1)"
-    assert (deneme.kat, deneme.aciklama) == ("1 kat yukarıda", "Turnikeden çıkın")
+    assert (deneme.kat, deneme.tarif, deneme.aciklama) == (None, None, None)  # metin alınmaz
     assert (deneme.koordinat_yontemi, deneme.koordinat_durumu, deneme.koordinat_guveni) == (
         "osm_eslesme",
         "dogrulanmadi",
@@ -128,8 +128,8 @@ def test_tekrar_calisinca_cift_kayit_olmaz(oturum: Session) -> None:
 def test_kilitli_alan_ve_yayinlanmis_koordinat_korunur(oturum: Session) -> None:
     _calistir(oturum)
     deneme = _konum(oturum, "Deneme İstasyonu Mescidi")
-    deneme.kat = "Elle düzeltildi"
-    deneme.kilitli_alanlar = ["kat"]
+    deneme.bina_adi = "Elle düzeltildi"
+    deneme.kilitli_alanlar = ["bina_adi"]
     deneme.koordinat_durumu = "dogrulandi"
     oturum.commit()
 
@@ -138,7 +138,7 @@ def test_kilitli_alan_ve_yayinlanmis_koordinat_korunur(oturum: Session) -> None:
     rapor = IstasyonAktarmaServisi(oturum).calistir(istasyonlar, osm, il="İstanbul")
 
     oturum.refresh(deneme)
-    assert deneme.kat == "Elle düzeltildi"
+    assert deneme.bina_adi == "Elle düzeltildi"
     assert _boylam(oturum, deneme) == pytest.approx(29.221)  # yayınlanmış koordinat taşınmaz
     assert rapor.sonuc["cakisma"] == 1
 
