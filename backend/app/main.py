@@ -7,6 +7,7 @@ Belgeler:    http://localhost:8000/docs (yalnızca üretim dışı ortamlarda)
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.hatalar import hata_isleyicilerini_ekle
 from app.api.v1.yonlendirici import api_v1
 from app.core.config import ayarlari_getir
 
@@ -33,6 +34,7 @@ def uygulama_olustur() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
 
+    hata_isleyicilerini_ekle(uygulama)
     uygulama.include_router(api_v1)
     return uygulama
 

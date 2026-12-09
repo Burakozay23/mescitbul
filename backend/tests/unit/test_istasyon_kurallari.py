@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.core.cografya import mesafe_m
 from app.services.istasyon_kurallari import (
     GUVEN_KISMI,
     GUVEN_TAM,
@@ -9,7 +10,6 @@ from app.services.istasyon_kurallari import (
     OsmIstasyonu,
     ad_eslesmesi,
     istasyon_karari,
-    mesafe_m,
     osm_istasyonu,
     osm_turleri,
 )

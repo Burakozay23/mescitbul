@@ -10,10 +10,10 @@ Kurallar:
   istasyonlar (Göztepe M4 ↔ M7) hattaki komşu duraklara uzaklıkla ayrılır; ayrılamazsa karar yok.
 """
 
-import math
 from dataclasses import dataclass
 from typing import Any
 
+from app.core.cografya import mesafe_m
 from app.core.metin import tr_normalize
 
 GUVEN_TAM = 85
@@ -38,16 +38,6 @@ class IstasyonKarari:
     eslesme: str  # "tam" | "kismi"
     aday_sayisi: int
     yayilim_m: float
-
-
-def mesafe_m(enlem1: float, boylam1: float, enlem2: float, boylam2: float) -> float:
-    """İki nokta arası yaklaşık mesafe (haversine, metre)."""
-    r = 6_371_000.0
-    f1, f2 = math.radians(enlem1), math.radians(enlem2)
-    df = f2 - f1
-    dl = math.radians(boylam2 - boylam1)
-    a = math.sin(df / 2) ** 2 + math.cos(f1) * math.cos(f2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(a))
 
 
 def osm_turleri(etiketler: dict[str, str]) -> frozenset[str] | None:
