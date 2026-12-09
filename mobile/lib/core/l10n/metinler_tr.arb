@@ -1,0 +1,215 @@
+{
+  "@@locale": "tr",
+  "uygulamaAdi": "MescitBul",
+  "sekmeHarita": "Harita",
+  "sekmeKatki": "Bildir",
+  "sekmeNamazVakitleri": "Vakitler",
+  "sekmeProfil": "Profil",
+  "bilesenVitrini": "Bileşen vitrini (geliştirme)",
+  "namazVakitleriYakinda": "Namaz vakitleri bir sonraki aşamalarda eklenecek.",
+  "profilYakinda": "Giriş ve profil bir sonraki aşamalarda eklenecek.",
+  "katkiBaslik": "Ne bildirmek istersin?",
+  "katkiYeniMescit": "Yeni mescit ekle",
+  "katkiHataliKayit": "Hatalı kayıt bildir",
+  "katkiYakinda": "Bildirim akışları bir sonraki aşamada eklenecek. Haritayı ve aramayı şimdiden kullanabilirsin.",
+  "aramaIpucu": "Mescit, AVM veya istasyon ara",
+  "suzgecKadinlar": "Kadınlar bölümü",
+  "suzgecEngelli": "Engelli girişi",
+  "suzgecMescit": "Mescitler",
+  "konumum": "Konumum",
+  "konumAliniyor": "Konum alınıyor",
+  "yolTarifi": "Yol tarifi",
+  "detay": "Detay",
+  "detayYakinda": "Detay ekranı bir sonraki adımda eklenecek.",
+  "yolTarifiAcilamadi": "Harita uygulaması açılamadı.",
+  "mesafeIcinIzin": "Mesafe için konum izni gerekli",
+  "yuruyerek": "yürüyerek",
+  "arabayla": "arabayla, yaklaşık",
+  "yakinlastir": "Mescitleri görmek için haritayı yakınlaştır.",
+  "cokFazlaSonuc": "Bu alanda çok fazla kayıt var; yakınlaştırınca hepsi görünür.",
+  "tekrarDene": "Tekrar dene",
+  "bosSuzgecli": "Bu süzgeçlerle mescit bulunamadı",
+  "bosSuzgecsiz": "Bu alanda kayıtlı mescit yok",
+  "bosAciklama": "Haritayı kaydırabilir ya da uzaklaştırabilirsin.",
+  "suzgecleriTemizle": "Süzgeçleri temizle",
+  "geri": "Geri",
+  "temizle": "Temizle",
+  "aramaEnAz": "Cami, mescit, istasyon ya da semt adı yaz (en az 2 harf).",
+  "hizliBaslik": "Yakındakiler",
+  "hizliMetro": "Metro",
+  "hizliMarmaray": "Marmaray",
+  "hizliMescit": "Mescitler",
+  "bolgelerBaslik": "Semtler ve şehirler",
+  "mescitlerBaslik": "Camiler ve mescitler",
+  "sonucYokOneri": "Yazımı kontrol et ya da bir semt adı dene.",
+  "yakindaSonucYok": "Yakında bu türde kayıt yok.",
+  "aramaKirpildi": "İlk 20 sonuç gösteriliyor. Bir kelime daha yazarak daraltabilirsin.",
+  "ilEtiketi": "İl",
+  "izinBaslik": "Konum izni",
+  "izinAciklama": "En yakın mescidi ve yürüme mesafesini gösterebilmek için konumuna ihtiyaç var. Konum yalnızca uygulama açıkken kullanılır ve kaydedilmez.",
+  "izinVer": "Konum iznini ver",
+  "ayarlariAc": "Ayarları aç",
+  "konumuAc": "Konumu aç",
+  "izinKaliciRed": "Konum izni daha önce kapatılmış. Ayarlardan MescitBul için konuma izin verebilirsin.",
+  "konumServisiKapali": "Telefonunun konum servisi kapalı.",
+  "simdilikDegil": "Şimdilik değil",
+  "@sekmeKatki": {
+    "description": "Alt menüdeki bildirim düğmesi. 'Katkı' bağış gibi okunabildiği için 'Bildir' (9 Aralık 2026)."
+  },
+  "ilce": "İlçe",
+  "ilceVeIl": "İlçe · {il}",
+  "@ilceVeIl": {
+    "placeholders": {
+      "il": {
+        "type": "String"
+      }
+    }
+  },
+  "sonucYok": "“{sorgu}” için sonuç yok",
+  "@sonucYok": {
+    "placeholders": {
+      "sorgu": {
+        "type": "String"
+      }
+    }
+  },
+  "yakindakiBaslik": "{etiket} · yakından uzağa",
+  "@yakindakiBaslik": {
+    "placeholders": {
+      "etiket": {
+        "type": "String"
+      }
+    }
+  },
+  "sayac": "{sira} / {toplam}",
+  "@sayac": {
+    "description": "Kart şeridinde kaçıncı kartta olunduğu",
+    "placeholders": {
+      "sira": {
+        "type": "String"
+      },
+      "toplam": {
+        "type": "String"
+      }
+    }
+  },
+  "turEtiketi": "{tur, select, mescit{Mescit} other{Cami}}",
+  "@turEtiketi": {
+    "description": "İbadet yeri türü (backend: cami | mescit)",
+    "placeholders": {
+      "tur": {
+        "type": "String"
+      }
+    }
+  },
+  "durumDogrulandi": "Doğrulandı",
+  "durumDogrulandiAciklama": "Biri mescide gidip yerinde doğruladı. Bu, mescidin şu anda açık olduğu anlamına gelmez.",
+  "durumInceleniyor": "İnceleniyor",
+  "durumInceleniyorAciklama": "Bir kullanıcı bu kaydın hatalı olabileceğini bildirdi. Kayıt silinmedi; hatalı olduğu kesinleşmedi, inceleme sürüyor.",
+  "durumHenuzDogrulanmadi": "Henüz doğrulanmadı",
+  "durumHenuzDogrulanmadiAciklama": "Konumu otomatik olarak bulundu; henüz kimse yerinde bakmadı. Gidersen doğrulayarak katkı yapabilirsin.",
+  "durumOnayBekliyor": "Onay bekliyor",
+  "durumOnayBekliyorAciklama": "Önerin yöneticiye ulaştı; henüz incelenmedi. Onaylanana kadar yalnızca sen görürsün.",
+  "yontemGpsFotograf": "GPS + fotoğraf",
+  "yontemSahaZiyareti": "Saha ziyareti",
+  "rozetErisim": "{durum}. {ayrinti}",
+  "@rozetErisim": {
+    "description": "Durum rozetinin ekran okuyucu metni",
+    "placeholders": {
+      "durum": {
+        "type": "String"
+      },
+      "ayrinti": {
+        "type": "String"
+      }
+    }
+  },
+  "hataZamanAsimi": "Sunucu zamanında yanıt vermedi. Biraz sonra tekrar dene.",
+  "hataBaglantiYok": "Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.",
+  "hataBosYanit": "Sunucudan boş yanıt geldi.",
+  "hataBilinmeyen": "Beklenmeyen bir hata oluştu ({durum}).",
+  "@hataBilinmeyen": {
+    "placeholders": {
+      "durum": {
+        "type": "String"
+      }
+    }
+  },
+  "yanitYok": "yanıt yok",
+  "@yanitYok": {
+    "description": "hataBilinmeyen içinde, HTTP durum kodu yokken"
+  },
+  "mesafeMetre": "{metre} m",
+  "@mesafeMetre": {
+    "placeholders": {
+      "metre": {
+        "type": "String"
+      }
+    }
+  },
+  "mesafeKm": "{km} km",
+  "@mesafeKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "sureDakika": "{dakika} dk.",
+  "@sureDakika": {
+    "placeholders": {
+      "dakika": {
+        "type": "String"
+      }
+    }
+  },
+  "sureSaat": "{saat} sa.",
+  "@sureSaat": {
+    "placeholders": {
+      "saat": {
+        "type": "String"
+      }
+    }
+  },
+  "sureSaatDakika": "{saat} sa. {dakika} dk.",
+  "@sureSaatDakika": {
+    "placeholders": {
+      "saat": {
+        "type": "String"
+      },
+      "dakika": {
+        "type": "String"
+      }
+    }
+  },
+  "mesafeSure": "{mesafe} · {sure}",
+  "@mesafeSure": {
+    "placeholders": {
+      "mesafe": {
+        "type": "String"
+      },
+      "sure": {
+        "type": "String"
+      }
+    }
+  },
+  "kumeErisim": "{sayi} mescit bir arada. Yakınlaştırmak için dokun.",
+  "@kumeErisim": {
+    "placeholders": {
+      "sayi": {
+        "type": "String"
+      }
+    }
+  },
+  "cipEtkin": "{etiket}, {sayi} etkin",
+  "@cipEtkin": {
+    "placeholders": {
+      "etiket": {
+        "type": "String"
+      },
+      "sayi": {
+        "type": "String"
+      }
+    }
+  }
+}

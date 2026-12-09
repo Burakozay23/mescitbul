@@ -8,10 +8,10 @@ class ProfilEkrani extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const YerTutucuEkran(
-      baslik: Metinler.sekmeProfil,
+    return YerTutucuEkran(
+      baslik: context.metinler.sekmeProfil,
       ikon: Icons.person_outline,
-      aciklama: Metinler.profilYakinda,
+      aciklama: context.metinler.profilYakinda,
     );
   }
 }

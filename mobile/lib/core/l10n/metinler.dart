@@ -1,17 +1,28 @@
-/// Arayüz metinleri.
-///
-/// İleride Flutter `gen-l10n` (ARB dosyaları) yapısına taşınacak.
-/// Ekranlarda metin doğrudan yazılmaz, buradan okunur.
-abstract final class Metinler {
-  static const uygulamaAdi = 'MescitBul';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+// Flutter 3.47+: Material ve Cupertino çevirileri kendi paketlerine taşındı;
+// flutter_localizations'tan yalnızca widget çevirileri alınır.
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 
-  static const sekmeHarita = 'Harita';
-  static const sekmeNamazVakitleri = 'Namaz Vakitleri';
-  static const sekmeProfil = 'Profil';
+import 'uygulama_metinleri.dart';
 
-  static const haritaYakinda = 'Harita bir sonraki aşamada eklenecek.';
-  static const namazVakitleriYakinda =
-      'Namaz vakitleri bir sonraki aşamalarda eklenecek.';
-  static const profilYakinda =
-      'Giriş ve profil bir sonraki aşamalarda eklenecek.';
+export 'uygulama_metinleri.dart';
+
+/// Arayüz metinleri `metinler_tr.arb` dosyasındadır (tek kaynak); `UygulamaMetinleri`
+/// sınıfı derlemede bu dosyadan üretilir (l10n.yaml). Ekranlarda metin doğrudan yazılmaz:
+/// `context.metinler.yolTarifi` gibi okunur. Başka bir dil eklemek için yalnızca yeni bir
+/// `metinler_<dil>.arb` dosyası gerekir.
+extension MetinlerUzantisi on BuildContext {
+  UygulamaMetinleri get metinler => UygulamaMetinleri.of(this);
 }
+
+/// Uygulamanın dili ve çeviri kaynakları (uygulama ve testler aynısını kullanır).
+const uygulamaDili = Locale('tr');
+const uygulamaCeviriTemsilcileri = <LocalizationsDelegate<Object?>>[
+  UygulamaMetinleri.delegate,
+  GlobalMaterialLocalizations.delegate,
+  GlobalWidgetsLocalizations.delegate,
+  GlobalCupertinoLocalizations.delegate,
+];

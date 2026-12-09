@@ -27,8 +27,8 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 | 0.5 | Harita sağlayıcısı karşılaştırması (Google Maps / Mapbox) | ✅ Tamamlandı — Google Maps seçildi |
 | 1 | Yerel altyapı: veritabanı şeması, API iskeleti, panel ve mobil iskelet | ✅ Tamamlandı |
 | 2 | Veri entegrasyonu (cami ve mescit verilerinin içe aktarılması) | ✅ Tamamlandı |
-| 3 | Backend çekirdeği (yakındaki mescitler, arama, kullanıcı işlemleri) | 🗓 Planlandı |
-| 4 | Mobil arayüz: harita ekranı, arama, konum | 🗓 Planlandı |
+| 3 | Backend çekirdeği (yakındaki mescitler, arama, kullanıcı işlemleri) | ✅ Tamamlandı |
+| 4 | Mobil arayüz: harita ekranı, arama, konum | ✅ Tamamlandı |
 | 5 | Kullanıcı özellikleri: giriş, öneri ve hata bildirimi | 🗓 Planlandı |
 | 6 | Yönetim paneli: moderasyon | 🗓 Planlandı |
 | 7 | Namaz vakitleri | 🗓 Planlandı |
@@ -41,8 +41,24 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 - Veritabanı şeması (16 tablo) ve göçler; il/ilçe tohum verisi
 - Türkçe karakterlere duyarsız arama için `tr_normalize()` SQL fonksiyonu
 - API sağlık uç noktaları (`/api/v1/saglik`, `/api/v1/saglik/hazir`)
+- Konum API'si: yakındakiler (mesafeyle), haritada görünen alan (en fazla 500, köşegen ≤ 50 km),
+  Türkçe karakterden bağımsız ve yazım hatasına toleranslı arama, detay, il/ilçe araması,
+  tür/tesis/özellik süzgeçleri; hatalar RFC 9457 (`application/problem+json`) biçiminde
 - Yönetim panelinde sunucu durumu göstergesi
-- Mobil uygulamada üç sekmeli iskelet: Harita · Namaz Vakitleri · Profil
+
+**Mobil uygulama** (Android'de gerçek cihazda denendi)
+- Google haritasında camiler ve mescitler; iğnenin içinde yerin türü (cami, metro, Marmaray…),
+  üst üste binenler sayılı kümelerde toplanır
+- Alttaki kaydırılabilir kartlarda ad, ilçe, doğrulama durumu ve mesafe/süre
+  (2 km'ye kadar yürüyerek, üstünde arabayla yaklaşık); "Yol tarifi" Google Haritalar'ı açar
+- Arama: cami, mescit, istasyon ya da semt adı (Türkçe karakter yazmadan da bulur); semt
+  seçilince harita o semte sığar; yakındaki metro/Marmaray mescitleri için hızlı aramalar
+- Konum izni yoksa uygulama çalışmaya devam eder; her ağ ekranında yükleniyor/boş/hata hâli
+- Kadınlar bölümü, engelli girişi ve yalnızca mescit süzgeçleri
+- Yaşlı kullanıcılar düşünülerek: en az 48 dp dokunma alanları, her düğmede yazılı etiket,
+  yüksek kontrast, %200 yazı boyutunda taşma testi
+- Tüm arayüz metinleri tek bir Türkçe sözlük dosyasında (ARB); renk ve ölçüler tasarım
+  değerlerinden
 
 **Veri hattı** (her adım tekrar çalıştırılabilir, çift kayıt üretmez, ham veriyi saklar)
 1. **İçe aktarma:** dış kaynaktan cami listesi; sayfalı ve nazik indirme, Türkçe ad
@@ -61,8 +77,8 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 Geliştirme veritabanında şu an **2.118** yer haritada görünür durumda (2.081 cami/mescit +
 37 istasyon mescidi).
 
-**Kalite:** backend'de 237 test (birim + gerçek PostGIS'e karşı entegrasyon), ruff ve mypy
-(strict); Flutter widget testleri.
+**Kalite:** backend'de 266 test (birim + gerçek PostGIS'e karşı entegrasyon), ruff ve mypy
+(strict); mobilde 54 widget/birim testi, `flutter analyze` temiz.
 
 Harita verisi: © OpenStreetMap katkıcıları (ODbL).
 

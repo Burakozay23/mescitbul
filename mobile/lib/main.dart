@@ -1,9 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show GlobalCupertinoLocalizations;
-// Flutter 3.47+: Material ve Cupertino çevirileri kendi paketlerine taşındı;
-// flutter_localizations'tan yalnızca widget çevirileri alınır.
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,17 +30,13 @@ class _MescitBulUygulamasiState extends State<MescitBulUygulamasi> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: Metinler.uygulamaAdi,
+      onGenerateTitle: (context) => context.metinler.uygulamaAdi,
       debugShowCheckedModeBanner: false,
       theme: Tema.acik(),
       routerConfig: _yonlendirici,
-      locale: const Locale('tr'),
-      supportedLocales: const [Locale('tr')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      locale: uygulamaDili,
+      supportedLocales: UygulamaMetinleri.supportedLocales,
+      localizationsDelegates: uygulamaCeviriTemsilcileri,
     );
   }
 }

@@ -1,0 +1,6 @@
+# Arayüz metinleri: lib/core/l10n/metinler_tr.arb (tek kaynak). Dart sınıfı derlemede üretilir.
+arb-dir: lib/core/l10n
+template-arb-file: metinler_tr.arb
+output-localization-file: uygulama_metinleri.dart
+output-class: UygulamaMetinleri
+nullable-getter: false

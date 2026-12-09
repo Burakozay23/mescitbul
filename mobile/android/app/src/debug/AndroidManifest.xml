@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Yalnızca geliştirme sürümünde: bilgisayardaki backend'e (USB üzerinden 127.0.0.1)
+         şifresiz HTTP ile bağlanmaya izin verir. Yayın sürümünde bu ayar yoktur. -->
+    <application android:networkSecurityConfig="@xml/gelistirme_ag_ayari" />
 </manifest>

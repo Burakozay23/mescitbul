@@ -1,8 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Google Maps anahtarı git'e girmeyen android/local.properties dosyasından okunur (kural 7).
+val yerelAyarlar = Properties().apply {
+    val dosya = rootProject.file("local.properties")
+    if (dosya.exists()) dosya.inputStream().use { load(it) }
+}
+val haritaAnahtari: String = yerelAyarlar.getProperty("MAPS_API_KEY")
+    ?: throw GradleException(
+        "MAPS_API_KEY bulunamadi: android/local.properties dosyasina MAPS_API_KEY=... satirini ekleyin.",
+    )
 
 android {
     namespace = "com.burakozay.mescitbul"
@@ -27,6 +39,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] = haritaAnahtari
     }
 
     buildTypes {

@@ -8,10 +8,10 @@ class NamazVakitleriEkrani extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const YerTutucuEkran(
-      baslik: Metinler.sekmeNamazVakitleri,
+    return YerTutucuEkran(
+      baslik: context.metinler.sekmeNamazVakitleri,
       ikon: Icons.schedule_outlined,
-      aciklama: Metinler.namazVakitleriYakinda,
+      aciklama: context.metinler.namazVakitleriYakinda,
     );
   }
 }

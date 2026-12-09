@@ -26,7 +26,11 @@ class YerTutucuEkran extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(ikon, size: 48, color: tema.colorScheme.primary),
+              Icon(
+                ikon,
+                size: Boyut.buyukIkon,
+                color: tema.colorScheme.primary,
+              ),
               const SizedBox(height: Bosluk.m),
               Text(
                 aciklama,

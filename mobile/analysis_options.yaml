@@ -12,6 +12,8 @@ analyzer:
     - build/**
     - android/**
     - ios/**
+    # flutter gen-l10n tarafından üretilir
+    - lib/core/l10n/uygulama_metinleri*.dart
 
 linter:
   rules:
