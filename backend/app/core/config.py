@@ -31,6 +31,17 @@ class Ayarlar(BaseSettings):
 
     jwt_gizli_anahtar: str = GELISTIRME_JWT_ANAHTARI
 
+    # Google ile giriş: kimlik belgesinin `aud` alanında beklenen OAuth istemci kimlikleri
+    # (virgülle ayrılmış; mobilde "Web" istemcisinin kimliği). Gizli değildir ama ortama göre
+    # değişir. Boşsa Google ile giriş kapalıdır (503).
+    google_istemci_kimlikleri: str = ""
+
+    # Kendi kartlarımız: erişim kartı kısa ömürlü; yenileme kartı her kullanımda yenilenir ve
+    # süresi baştan başlar. Kullanıcı bu süre boyunca uygulamayı hiç açmazsa yeniden giriş
+    # gerekir (mobil bunu Google ile sessizce yapar).
+    erisim_karti_suresi_dk: int = Field(default=15, gt=0, le=60)
+    yenileme_karti_suresi_gun: int = Field(default=90, gt=0, le=365)
+
     cors_izinli_kaynaklar: str = "http://localhost:5173"
 
     # GPS doğrulama parametreleri — kodda değil, burada ayarlanır
@@ -55,6 +66,10 @@ class Ayarlar(BaseSettings):
     @property
     def cors_kaynak_listesi(self) -> list[str]:
         return [k.strip() for k in self.cors_izinli_kaynaklar.split(",") if k.strip()]
+
+    @property
+    def google_istemci_kimlik_listesi(self) -> list[str]:
+        return [k.strip() for k in self.google_istemci_kimlikleri.split(",") if k.strip()]
 
     @model_validator(mode="after")
     def _uretim_guvenligi(self) -> "Ayarlar":

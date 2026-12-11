@@ -12,6 +12,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "geoalchemy2>=0.16",
     "httpx>=0.28",
+    "pyjwt[crypto]>=2.10",
 ]
 
 [project.optional-dependencies]

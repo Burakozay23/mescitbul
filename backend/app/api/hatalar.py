@@ -28,18 +28,31 @@ DURUM_KODLARI: dict[str, int] = {
     "ARAMA_COK_KISA": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "BILINMEYEN_OZELLIK": status.HTTP_422_UNPROCESSABLE_CONTENT,
     "BILINMEYEN_TESIS_TURU": status.HTTP_422_UNPROCESSABLE_CONTENT,
+    "GIRIS_GEREKLI": status.HTTP_401_UNAUTHORIZED,
+    "ERISIM_KARTI_GECERSIZ": status.HTTP_401_UNAUTHORIZED,
+    "ERISIM_KARTI_SURESI_DOLDU": status.HTTP_401_UNAUTHORIZED,
+    "GOOGLE_KIMLIGI_GECERSIZ": status.HTTP_401_UNAUTHORIZED,
+    "YENILEME_KARTI_GECERSIZ": status.HTTP_401_UNAUTHORIZED,
+    "HESAP_KAPALI": status.HTTP_403_FORBIDDEN,
+    "GOOGLE_GIRISI_KAPALI": status.HTTP_503_SERVICE_UNAVAILABLE,
+    "GOOGLE_ULASILAMADI": status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
 _BASLIKLAR = {
     400: "Geçersiz istek",
+    401: "Kimlik doğrulanamadı",
+    403: "Yetki yok",
     404: "Bulunamadı",
     405: "Yönteme izin verilmiyor",
     422: "İstek işlenemedi",
     500: "Sunucu hatası",
+    503: "Hizmet kullanılamıyor",
 }
 
 
-def problem(durum: int, kod: str, detay: str, **ek: Any) -> JSONResponse:
+def problem(
+    durum: int, kod: str, detay: str, basliklar: dict[str, str] | None = None, **ek: Any
+) -> JSONResponse:
     govde = {
         "type": "about:blank",
         "title": _BASLIKLAR.get(durum, "Hata"),
@@ -48,13 +61,18 @@ def problem(durum: int, kod: str, detay: str, **ek: Any) -> JSONResponse:
         "detail": detay,
         **ek,
     }
-    return JSONResponse(jsonable_encoder(govde), status_code=durum, media_type=PROBLEM_TURU)
+    return JSONResponse(
+        jsonable_encoder(govde), status_code=durum, media_type=PROBLEM_TURU, headers=basliklar
+    )
 
 
 async def _servis_hatasi(_: Request, hata: Exception) -> JSONResponse:
     if not isinstance(hata, ServisHatasi):
         raise hata
-    return problem(DURUM_KODLARI.get(hata.kod, status.HTTP_400_BAD_REQUEST), hata.kod, hata.detay)
+    durum = DURUM_KODLARI.get(hata.kod, status.HTTP_400_BAD_REQUEST)
+    # RFC 9110: 401 yanıtı hangi kimlik doğrulama yönteminin beklendiğini söylemeli
+    basliklar = {"WWW-Authenticate": "Bearer"} if durum == status.HTTP_401_UNAUTHORIZED else None
+    return problem(durum, hata.kod, hata.detay, basliklar)
 
 
 async def _dogrulama_hatasi(_: Request, hata: Exception) -> JSONResponse:
