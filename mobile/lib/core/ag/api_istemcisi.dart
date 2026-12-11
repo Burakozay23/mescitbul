@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/oturum/oturum_denetleyici.dart';
 import '../l10n/uygulama_metinleri.dart';
 import '../../core/l10n/metinler.dart';
+import 'kimlik_ekleyici.dart';
 
 /// Backend adresi derleme sırasında verilir:
 ///   flutter run --dart-define=API_ADRESI=https://.../api/v1
@@ -42,6 +44,9 @@ class ApiHatasi implements Exception {
   /// Dio hatasını kullanıcıya gösterilebilir hataya çevirir. Backend RFC 9457 biçiminde
   /// (`kod` + `detail`) yanıt verir; ağ hatalarında Türkçe genel bir mesaj kullanılır.
   factory ApiHatasi.dioHatasindan(DioException hata) {
+    // Kart yenilenirken oluşan hata (ör. bağlantı yok) olduğu gibi iletilir
+    final ic = hata.error;
+    if (ic is ApiHatasi) return ic;
     final govde = hata.response?.data;
     if (govde is Map && govde['kod'] is String && govde['detail'] is String) {
       return ApiHatasi(
@@ -76,8 +81,15 @@ Dio apiIstemcisiOlustur({String adres = apiAdresi}) {
   );
 }
 
+/// Uygulamanın ortak istemcisi. Giriş gerektiren isteklere (`kimlikliIstek()`) erişim
+/// kartını ekler ve süresi dolan kartı sessizce yeniler.
 final apiIstemcisiSaglayici = Provider<Dio>((ref) {
   final dio = apiIstemcisiOlustur();
+  dio.interceptors.add(KimlikEkleyici(
+    dio,
+    ({bool zorla = false}) =>
+        ref.read(oturumSaglayici.notifier).erisimKarti(zorla: zorla),
+  ),);
   ref.onDispose(dio.close);
   return dio;
 });

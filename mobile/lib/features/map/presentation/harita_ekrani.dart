@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/ag/api_istemcisi.dart';
 import '../../../core/cografya.dart';
@@ -19,7 +18,10 @@ import '../../../core/widgets/temel_bilesenler.dart';
 import '../data/konum_deposu.dart';
 import '../data/konum_modelleri.dart';
 import '../../search/presentation/arama_ekrani.dart';
+import '../../detail/presentation/detay_ekrani.dart';
 import 'mescit_karti.dart';
+import 'suzgec_paneli.dart';
+import 'yol_tarifi.dart';
 
 /// Backend'in kabul ettiği en büyük görünür alan köşegeni (bkz. docs/api.md).
 const _enBuyukKosegenM = 50000.0;
@@ -296,13 +298,7 @@ class _HaritaEkraniState extends ConsumerState<HaritaEkrani> {
   }
 
   Future<void> _yolTarifi(KonumOzeti k) async {
-    final adres = Uri.https('www.google.com', '/maps/dir/', {
-      'api': '1',
-      'destination': '${k.enlem},${k.boylam}',
-      // Kartta hangi süre yazıyorsa tarif de o ulaşım türüyle açılır (2 km eşiği)
-      'travelmode': _tarifTuru(k),
-    });
-    final acildi = await launchUrl(adres, mode: LaunchMode.externalApplication);
+    final acildi = await yolTarifiAc(k, _kullanici);
     if (!acildi && mounted) _bildir(context.metinler.yolTarifiAcilamadi);
   }
 
@@ -360,17 +356,15 @@ class _HaritaEkraniState extends ConsumerState<HaritaEkrani> {
     }
   }
 
-  String _tarifTuru(KonumOzeti k) {
-    final u = _kullanici;
-    if (u == null) return 'walking';
-    final m = mesafeM(u.enlem, u.boylam, k.enlem, k.boylam);
-    return ulasimTuru(m) == UlasimTuru.araba ? 'driving' : 'walking';
-  }
-
   void _bildir(String mesaj) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(mesaj)));
+  }
+
+  Future<void> _filtreleriAc() async {
+    final yeni = await suzgecPaneliniAc(context, _suzgec);
+    if (yeni != null && mounted && yeni != _suzgec) _suzgeciDegistir(yeni);
   }
 
   void _suzgeciDegistir(HaritaSuzgeci yeni) {
@@ -437,6 +431,7 @@ class _HaritaEkraniState extends ConsumerState<HaritaEkrani> {
               suzgec: _suzgec,
               yukleniyor: _yukleniyor,
               onSuzgec: _suzgeciDegistir,
+              onFiltreler: () => unawaited(_filtreleriAc()),
               onArama: () => unawaited(_aramayiAc()),
               uyari: _uyariKarti(),
             ),
@@ -526,7 +521,9 @@ class _HaritaEkraniState extends ConsumerState<HaritaEkrani> {
                     secili: _konumlar[i].id == _seciliId,
                     kullaniciKonumu: _kullanici,
                     onYolTarifi: () => unawaited(_yolTarifi(_konumlar[i])),
-                    onDetay: () => _bildir(context.metinler.detayYakinda),
+                    onDetay: () => unawaited(
+                      detayiAc(context, _konumlar[i], _kullanici),
+                    ),
                   ),
                 ),
               ),
@@ -575,6 +572,7 @@ class _UstAlan extends StatelessWidget {
     required this.suzgec,
     required this.yukleniyor,
     required this.onSuzgec,
+    required this.onFiltreler,
     required this.onArama,
     required this.uyari,
   });
@@ -582,6 +580,7 @@ class _UstAlan extends StatelessWidget {
   final HaritaSuzgeci suzgec;
   final bool yukleniyor;
   final ValueChanged<HaritaSuzgeci> onSuzgec;
+  final VoidCallback onFiltreler;
   final VoidCallback onArama;
   final Widget? uyari;
 
@@ -607,27 +606,42 @@ class _UstAlan extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(Bosluk.m, 0, Bosluk.xl, 0),
             child: Row(
               children: [
+                EtiketliYuzenDugme(
+                  ikon: Icons.tune,
+                  etiket: context.metinler.suzgecler,
+                  rozetSayisi: suzgec.etkinSayisi,
+                  onPressed: onFiltreler,
+                ),
+                const SizedBox(width: Bosluk.s),
                 HizliSuzgecCipi(
                   etiket: context.metinler.suzgecKadinlar,
                   ikon: Icons.woman_outlined,
                   secili: suzgec.kadinlarBolumu,
-                  onChanged: (v) =>
-                      onSuzgec(suzgec.copyWith(kadinlarBolumu: v)),
+                  onChanged: (v) => onSuzgec(
+                    suzgec.ozellikle(
+                      HaritaSuzgeci.kadinlarBolumuAnahtari,
+                      secili: v,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: Bosluk.s),
                 HizliSuzgecCipi(
                   etiket: context.metinler.suzgecEngelli,
                   ikon: Icons.accessible,
                   secili: suzgec.engelliGirisi,
-                  onChanged: (v) => onSuzgec(suzgec.copyWith(engelliGirisi: v)),
+                  onChanged: (v) => onSuzgec(
+                    suzgec.ozellikle(
+                      HaritaSuzgeci.engelliGirisiAnahtari,
+                      secili: v,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: Bosluk.s),
                 HizliSuzgecCipi(
                   etiket: context.metinler.suzgecMescit,
                   ikon: Icons.mosque_outlined,
                   secili: suzgec.yalnizcaMescit,
-                  onChanged: (v) =>
-                      onSuzgec(suzgec.copyWith(yalnizcaMescit: v)),
+                  onChanged: (v) => onSuzgec(suzgec.turle(v ? 'mescit' : null)),
                 ),
               ],
             ),

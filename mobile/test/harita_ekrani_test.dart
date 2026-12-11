@@ -198,6 +198,9 @@ void main() {
       (tester) async {
     final depo = await _ac(tester);
     depo.konumlar = [];
+    // Çip satırı yana kayar; test yazı tipi geniş olduğu için önce görünür alana getirilir
+    await tester.ensureVisible(find.text(_m.suzgecKadinlar));
+    await tester.pump();
     await tester.tap(find.text(_m.suzgecKadinlar));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 50));

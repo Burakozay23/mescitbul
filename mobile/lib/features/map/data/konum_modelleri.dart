@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/durum/kayit_durumu.dart';
@@ -116,49 +117,162 @@ class KonumListesi {
   final bool kirpildi;
 }
 
-/// Haritanın hızlı süzgeçleri (bizim verimizdeki alanlarla).
+/// Haritanın süzgeçleri (bizim verimizdeki alanlarla). Hızlı çipler ve filtre paneli aynı
+/// nesneyi değiştirir; backend'e `tur`, `tesis_turu` ve tekrarlanabilir `ozellik` olarak gider.
 @immutable
 class HaritaSuzgeci {
   const HaritaSuzgeci({
-    this.kadinlarBolumu = false,
-    this.engelliGirisi = false,
-    this.yalnizcaMescit = false,
+    this.ozellikler = const {},
+    this.tur,
+    this.tesisTuru,
   });
 
-  final bool kadinlarBolumu;
-  final bool engelliGirisi;
-  final bool yalnizcaMescit;
+  /// Hızlı çiplerin karşılığı olan özellik anahtarları
+  static const kadinlarBolumuAnahtari = 'kadinlar_bolumu';
+  static const engelliGirisiAnahtari = 'tekerlekli_sandalye_girisi';
 
-  bool get bos => !kadinlarBolumu && !engelliGirisi && !yalnizcaMescit;
+  /// Hepsi "var" olmalı (backend kuralı).
+  final Set<String> ozellikler;
 
-  HaritaSuzgeci copyWith({
-    bool? kadinlarBolumu,
-    bool? engelliGirisi,
-    bool? yalnizcaMescit,
-  }) =>
+  /// cami | mescit; boşsa ikisi de.
+  final String? tur;
+
+  /// `/tesis-turleri` anahtarlarından biri; boşsa hepsi.
+  final String? tesisTuru;
+
+  bool get kadinlarBolumu => ozellikler.contains(kadinlarBolumuAnahtari);
+  bool get engelliGirisi => ozellikler.contains(engelliGirisiAnahtari);
+  bool get yalnizcaMescit => tur == 'mescit';
+
+  bool get bos => ozellikler.isEmpty && tur == null && tesisTuru == null;
+
+  /// Filtreler düğmesindeki rozet: etkin seçim sayısı.
+  int get etkinSayisi =>
+      ozellikler.length + (tur == null ? 0 : 1) + (tesisTuru == null ? 0 : 1);
+
+  HaritaSuzgeci ozellikle(String anahtar, {required bool secili}) =>
       HaritaSuzgeci(
-        kadinlarBolumu: kadinlarBolumu ?? this.kadinlarBolumu,
-        engelliGirisi: engelliGirisi ?? this.engelliGirisi,
-        yalnizcaMescit: yalnizcaMescit ?? this.yalnizcaMescit,
+        // Parantez şart: yoksa "..remove" koşulun tamamına uygulanır ve seçilen de silinir
+        ozellikler: secili
+            ? {...ozellikler, anahtar}
+            : ({...ozellikler}..remove(anahtar)),
+        tur: tur,
+        tesisTuru: tesisTuru,
       );
+
+  HaritaSuzgeci turle(String? yeni) =>
+      HaritaSuzgeci(ozellikler: ozellikler, tur: yeni, tesisTuru: tesisTuru);
+
+  HaritaSuzgeci tesisle(String? yeni) =>
+      HaritaSuzgeci(ozellikler: ozellikler, tur: tur, tesisTuru: yeni);
 
   /// Backend sorgu parametreleri (`ozellik` tekrarlanabilir).
   Map<String, dynamic> parametreler() => {
-        if (yalnizcaMescit) 'tur': 'mescit',
-        'ozellik': [
-          if (kadinlarBolumu) 'kadinlar_bolumu',
-          if (engelliGirisi) 'tekerlekli_sandalye_girisi',
-        ],
+        if (tur != null) 'tur': tur,
+        if (tesisTuru != null) 'tesis_turu': tesisTuru,
+        'ozellik': [...ozellikler]..sort(),
       };
 
   @override
   bool operator ==(Object other) =>
       other is HaritaSuzgeci &&
-      other.kadinlarBolumu == kadinlarBolumu &&
-      other.engelliGirisi == engelliGirisi &&
-      other.yalnizcaMescit == yalnizcaMescit;
+      setEquals(other.ozellikler, ozellikler) &&
+      other.tur == tur &&
+      other.tesisTuru == tesisTuru;
 
   @override
   int get hashCode =>
-      Object.hash(kadinlarBolumu, engelliGirisi, yalnizcaMescit);
+      Object.hash(Object.hashAllUnordered(ozellikler), tur, tesisTuru);
+}
+
+/// `/konumlar/{id}` yanıtındaki bir özellik değeri.
+@immutable
+class OzellikDegeri {
+  const OzellikDegeri({
+    required this.anahtar,
+    required this.etiket,
+    required this.veriTipi,
+    required this.deger,
+  });
+
+  factory OzellikDegeri.jsondan(Map<String, dynamic> j) => OzellikDegeri(
+        anahtar: j['anahtar'] as String,
+        etiket: j['etiket'] as String,
+        veriTipi: j['veri_tipi'] as String,
+        deger: j['deger'],
+      );
+
+  final String anahtar;
+  final String etiket;
+  final String veriTipi; // evet_hayir | metin | tam_sayi | secim
+  final Object? deger;
+}
+
+/// `/konumlar/{id}` yanıtı: özetin üstüne adres, kat, tarif ve özellik değerleri.
+@immutable
+class KonumDetayi {
+  const KonumDetayi({
+    required this.ozet,
+    required this.il,
+    this.adres,
+    this.kat,
+    this.tarif,
+    this.aciklama,
+    this.ozellikDegerleri = const [],
+  });
+
+  factory KonumDetayi.jsondan(Map<String, dynamic> j) => KonumDetayi(
+        ozet: KonumOzeti.jsondan(j),
+        il: j['il'] as String,
+        adres: j['adres'] as String?,
+        kat: j['kat'] as String?,
+        tarif: j['tarif'] as String?,
+        aciklama: j['aciklama'] as String?,
+        ozellikDegerleri: [
+          for (final o in j['ozellik_degerleri'] as List<dynamic>)
+            OzellikDegeri.jsondan(o as Map<String, dynamic>),
+        ],
+      );
+
+  final KonumOzeti ozet;
+  final String il;
+  final String? adres;
+  final String? kat;
+  final String? tarif;
+  final String? aciklama;
+  final List<OzellikDegeri> ozellikDegerleri;
+}
+
+/// `/tesis-turleri` öğesi.
+@immutable
+class TesisTuru {
+  const TesisTuru({required this.anahtar, required this.etiket});
+
+  factory TesisTuru.jsondan(Map<String, dynamic> j) => TesisTuru(
+        anahtar: j['anahtar'] as String,
+        etiket: j['etiket'] as String,
+      );
+
+  final String anahtar;
+  final String etiket;
+}
+
+/// `/ozellik-tanimlari` öğesi.
+@immutable
+class OzellikTanimi {
+  const OzellikTanimi({
+    required this.anahtar,
+    required this.etiket,
+    required this.filtrelenebilir,
+  });
+
+  factory OzellikTanimi.jsondan(Map<String, dynamic> j) => OzellikTanimi(
+        anahtar: j['anahtar'] as String,
+        etiket: j['etiket'] as String,
+        filtrelenebilir: j['filtrelenebilir_mi'] as bool,
+      );
+
+  final String anahtar;
+  final String etiket;
+  final bool filtrelenebilir;
 }

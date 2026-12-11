@@ -31,10 +31,6 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
       'Namaz vakitleri bir sonraki aşamalarda eklenecek.';
 
   @override
-  String get profilYakinda =>
-      'Giriş ve profil bir sonraki aşamalarda eklenecek.';
-
-  @override
   String get katkiBaslik => 'Ne bildirmek istersin?';
 
   @override
@@ -70,9 +66,6 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get detay => 'Detay';
-
-  @override
-  String get detayYakinda => 'Detay ekranı bir sonraki adımda eklenecek.';
 
   @override
   String get yolTarifiAcilamadi => 'Harita uygulaması açılamadı.';
@@ -215,7 +208,7 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
 
   @override
   String get durumDogrulandiAciklama =>
-      'Biri mescide gidip yerinde doğruladı. Bu, mescidin şu anda açık olduğu anlamına gelmez.';
+      'Bu kaydın konumu kontrol edildi ve doğrulandı. Bu, mescidin şu anda açık olduğu anlamına gelmez.';
 
   @override
   String get durumInceleniyor => 'İnceleniyor';
@@ -307,4 +300,123 @@ class UygulamaMetinleriTr extends UygulamaMetinleri {
   String cipEtkin(String etiket, String sayi) {
     return '$etiket, $sayi etkin';
   }
+
+  @override
+  String get suzgecler => 'Filtreler';
+
+  @override
+  String get suzgecTur => 'Tür';
+
+  @override
+  String get suzgecHepsi => 'Hepsi';
+
+  @override
+  String get suzgecYalnizCami => 'Yalnızca cami';
+
+  @override
+  String get suzgecYalnizMescit => 'Yalnızca mescit';
+
+  @override
+  String get suzgecYer => 'Bulunduğu yer';
+
+  @override
+  String get suzgecOlanaklar => 'Olanaklar';
+
+  @override
+  String get suzgecOlanaklarAciklama =>
+      'Seçtiklerinin hepsi olan yerler gösterilir.';
+
+  @override
+  String get suzgecGoster => 'Sonuçları göster';
+
+  @override
+  String get detayBaslik => 'Mescit bilgileri';
+
+  @override
+  String get detayAdres => 'Adres';
+
+  @override
+  String get detayNasilBulunur => 'Nasıl bulunur';
+
+  @override
+  String get detayBina => 'Bina';
+
+  @override
+  String get detayKat => 'Kat';
+
+  @override
+  String get detayTarif => 'Tarif';
+
+  @override
+  String get detayAciklama => 'Açıklama';
+
+  @override
+  String get detayOlanaklar => 'Olanaklar';
+
+  @override
+  String get detayOlanakYok => 'Bu kayıt için olanak bilgisi henüz yok.';
+
+  @override
+  String get ozellikVar => 'Var';
+
+  @override
+  String get ozellikYok => 'Yok';
+
+  @override
+  String ozellikDurumu(String etiket, String durum) {
+    return '$etiket: $durum';
+  }
+
+  @override
+  String get hesabim => 'Hesabım';
+
+  @override
+  String get profilMisafirAciklama =>
+      'Haritayı, aramayı ve mescit bilgilerini giriş yapmadan kullanabilirsin. Yeni mescit önermek ya da hatalı kaydı bildirmek için Google hesabınla bir kez giriş yapman yeterli; bir daha sorulmaz.';
+
+  @override
+  String get googleIleGiris => 'Google ile giriş yap';
+
+  @override
+  String get girisYapiliyor => 'Giriş yapılıyor…';
+
+  @override
+  String get girisKapali => 'Bu sürümde giriş henüz açık değil.';
+
+  @override
+  String get girisHatasi => 'Giriş yapılamadı. Lütfen tekrar dene.';
+
+  @override
+  String get girisYapildiBilgi =>
+      'Giriş yapıldı. Bu telefonda tekrar giriş yapman gerekmeyecek.';
+
+  @override
+  String get cikisYap => 'Çıkış yap';
+
+  @override
+  String get cikisOnayBaslik => 'Çıkış yapılsın mı?';
+
+  @override
+  String get cikisOnayAciklama =>
+      'Haritayı kullanmaya devam edebilirsin. Yeniden katkıda bulunmak için tekrar giriş yapman gerekir.';
+
+  @override
+  String get vazgec => 'Vazgeç';
+
+  @override
+  String get hakkinda => 'Hakkında';
+
+  @override
+  String get osmAtfi =>
+      'Konumların bir kısmı OpenStreetMap verisinden üretildi. © OpenStreetMap katkıcıları, ODbL lisansıyla.';
+
+  @override
+  String get osmLisansi => 'OpenStreetMap lisansını aç';
+
+  @override
+  String get baglantiAcilamadi => 'Bağlantı açılamadı.';
+
+  @override
+  String get katkiGirisGerekli =>
+      'Katkıda bulunmak için Google hesabınla bir kez giriş yap. Haritayı giriş yapmadan kullanmaya devam edebilirsin.';
 }

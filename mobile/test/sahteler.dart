@@ -111,6 +111,51 @@ class SahteKonumDeposu extends KonumDeposu {
     return KonumListesi(konumlar: konumlar, kirpildi: kirpildi);
   }
 
+  // --- Detay ve sözlük ---
+  KonumDetayi? detayYaniti;
+  ApiHatasi? detayHatasi;
+  final istenenDetaylar = <String>[];
+
+  @override
+  Future<KonumDetayi> detay(String id) async {
+    istenenDetaylar.add(id);
+    final h = detayHatasi;
+    if (h != null) throw h;
+    final d = detayYaniti;
+    if (d == null) throw StateError('Testte detay yanıtı verilmedi');
+    return d;
+  }
+
+  List<TesisTuru> tesisTuruYaniti = const [
+    TesisTuru(anahtar: 'bagimsiz_cami', etiket: 'Bağımsız cami'),
+    TesisTuru(anahtar: 'avm', etiket: 'Alışveriş merkezi'),
+    TesisTuru(anahtar: 'metro_istasyonu', etiket: 'Metro istasyonu'),
+  ];
+
+  List<OzellikTanimi> ozellikYaniti = const [
+    OzellikTanimi(
+      anahtar: 'kadinlar_bolumu',
+      etiket: 'Kadınlar için namaz alanı',
+      filtrelenebilir: true,
+    ),
+    OzellikTanimi(
+      anahtar: 'abdesthane',
+      etiket: 'Abdesthane',
+      filtrelenebilir: true,
+    ),
+    OzellikTanimi(
+      anahtar: 'tarihi_cami',
+      etiket: 'Tarihi cami',
+      filtrelenebilir: false,
+    ),
+  ];
+
+  @override
+  Future<List<TesisTuru>> tesisTurleri() async => tesisTuruYaniti;
+
+  @override
+  Future<List<OzellikTanimi>> ozellikTanimlari() async => ozellikYaniti;
+
   // --- Arama ---
   List<KonumOzeti> aramaSonucu = const [];
   List<Bolge> bolgeSonucu = const [];

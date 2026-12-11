@@ -157,7 +157,7 @@ class _AramaEkraniState extends ConsumerState<AramaEkrani> {
             yaricapM: 50000,
             adet: 50,
             tesisTuru: h.tesisTuru,
-            suzgec: HaritaSuzgeci(yalnizcaMescit: h.tur == 'mescit'),
+            suzgec: HaritaSuzgeci(tur: h.tur),
           );
       return (
         bolgeler: const <Bolge>[],

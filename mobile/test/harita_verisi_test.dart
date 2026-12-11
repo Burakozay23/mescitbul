@@ -203,7 +203,9 @@ void main() {
         guney: 40.8,
         dogu: 29.3,
         kuzey: 41.0,
-        suzgec: const HaritaSuzgeci(kadinlarBolumu: true, engelliGirisi: true),
+        suzgec: const HaritaSuzgeci(
+          ozellikler: {'kadinlar_bolumu', 'tekerlekli_sandalye_girisi'},
+        ),
       );
 
       expect(liste.konumlar.single.ad, 'Deneme Camii');

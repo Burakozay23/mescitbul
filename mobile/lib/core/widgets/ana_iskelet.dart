@@ -1,6 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/oturum/data/oturum_modelleri.dart';
+import '../../features/oturum/oturum_denetleyici.dart';
+import '../../features/oturum/presentation/giris_dugmesi.dart';
 import '../l10n/metinler.dart';
 import '../theme/tema.dart';
 
@@ -71,8 +75,10 @@ class AnaIskelet extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
-      builder: (context) {
+      builder: (context) => Consumer(builder: (context, ref, _) {
         final yazi = Theme.of(context).textTheme;
+        // Katkı için giriş gerekir; misafire önce kısa açıklama ve giriş düğmesi gösterilir
+        final girisYapildi = ref.watch(oturumSaglayici) is GirisYapildi;
         return Padding(
           padding: const EdgeInsets.fromLTRB(Bosluk.l, 0, Bosluk.l, Bosluk.l),
           child: Column(
@@ -81,27 +87,34 @@ class AnaIskelet extends StatelessWidget {
             children: [
               Text(context.metinler.katkiBaslik, style: yazi.titleLarge),
               const SizedBox(height: Bosluk.m),
-              for (final (ikon, etiket) in [
-                (
-                  Icons.add_location_alt_outlined,
-                  context.metinler.katkiYeniMescit
-                ),
-                (Icons.flag_outlined, context.metinler.katkiHataliKayit),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Bosluk.s),
-                  child: OutlinedButton.icon(
-                    onPressed: () => _yakinda(context),
-                    icon: Icon(ikon),
-                    label: Text(etiket),
+              if (!girisYapildi) ...[
+                Text(context.metinler.katkiGirisGerekli, style: yazi.bodyLarge),
+                const SizedBox(height: Bosluk.m),
+                const GirisDugmesi(),
+              ] else
+                for (final (ikon, etiket) in [
+                  (
+                    Icons.add_location_alt_outlined,
+                    context.metinler.katkiYeniMescit
                   ),
-                ),
-              const SizedBox(height: Bosluk.s),
-              Text(context.metinler.katkiYakinda, style: yazi.bodySmall),
+                  (Icons.flag_outlined, context.metinler.katkiHataliKayit),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Bosluk.s),
+                    child: OutlinedButton.icon(
+                      onPressed: () => _yakinda(context),
+                      icon: Icon(ikon),
+                      label: Text(etiket),
+                    ),
+                  ),
+              if (girisYapildi) ...[
+                const SizedBox(height: Bosluk.s),
+                Text(context.metinler.katkiYakinda, style: yazi.bodySmall),
+              ],
             ],
           ),
         );
-      },
+      },),
     );
   }
 

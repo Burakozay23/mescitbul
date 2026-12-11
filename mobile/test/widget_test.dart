@@ -9,9 +9,11 @@ import 'package:mescitbul/core/l10n/metinler.dart';
 import 'package:mescitbul/core/map/harita_saglayici.dart';
 import 'package:mescitbul/features/map/data/konum_deposu.dart';
 import 'package:mescitbul/features/map/data/konum_modelleri.dart';
+import 'package:mescitbul/features/oturum/data/oturum_modelleri.dart';
 import 'package:mescitbul/features/search/presentation/arama_ekrani.dart';
 import 'package:mescitbul/main.dart';
 
+import 'oturum_sahteleri.dart';
 import 'sahteler.dart';
 
 /// Testlerde metinler uygulamanın sözlüğünden okunur (ekranla aynı kaynak).
@@ -21,10 +23,12 @@ Future<void> _uygulamayiAc(
   WidgetTester tester, {
   SahteDenetleyici? denetleyici,
   SahteKonumDeposu? depo,
+  SahteKartKasasi? kasa,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...oturumSahteleri(kasa: kasa),
         haritaOlusturucuSaglayici
             .overrideWithValue(sahteHarita(denetleyici ?? SahteDenetleyici())),
         cihazKonumuSaglayici.overrideWithValue(SahteCihazKonumu()),
@@ -90,18 +94,35 @@ void main() {
 
     await tester.tap(_sekme(_m.sekmeProfil));
     await tester.pumpAndSettle();
-    expect(find.text(_m.profilYakinda), findsOneWidget);
+    expect(find.text(_m.googleIleGiris), findsOneWidget);
 
     await tester.tap(_sekme(_m.sekmeHarita));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(_m.aramaIpucu), findsOneWidget);
   });
 
-  testWidgets('Bildir sekme değiştirmez, bildirim menüsünü açar',
+  testWidgets('Bildir: misafire önce giriş istenir, harita yerinde kalır',
       (tester) async {
     await _uygulamayiAc(tester);
     await tester.tap(_sekme(_m.sekmeKatki));
     await tester.pumpAndSettle();
+    expect(find.text(_m.katkiGirisGerekli), findsOneWidget);
+    expect(find.text(_m.googleIleGiris), findsOneWidget);
+    expect(find.text(_m.katkiYeniMescit), findsNothing);
+    expect(find.text(_m.aramaIpucu), findsOneWidget);
+  });
+
+  testWidgets('Bildir: giriş yapmış kullanıcıya bildirim seçenekleri açılır',
+      (tester) async {
+    await _uygulamayiAc(
+      tester,
+      kasa: SahteKartKasasi(
+        const SaklananOturum(yenilemeKarti: 'k', kullanici: ornekKullanici),
+      ),
+    );
+    await tester.tap(_sekme(_m.sekmeKatki));
+    await tester.pumpAndSettle();
+    expect(find.text(_m.katkiGirisGerekli), findsNothing);
     expect(find.text(_m.katkiYeniMescit), findsOneWidget);
     expect(find.text(_m.katkiHataliKayit), findsOneWidget);
     expect(find.text(_m.aramaIpucu), findsOneWidget); // harita yerinde

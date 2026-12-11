@@ -7,7 +7,6 @@
   "sekmeProfil": "Profil",
   "bilesenVitrini": "Bileşen vitrini (geliştirme)",
   "namazVakitleriYakinda": "Namaz vakitleri bir sonraki aşamalarda eklenecek.",
-  "profilYakinda": "Giriş ve profil bir sonraki aşamalarda eklenecek.",
   "katkiBaslik": "Ne bildirmek istersin?",
   "katkiYeniMescit": "Yeni mescit ekle",
   "katkiHataliKayit": "Hatalı kayıt bildir",
@@ -20,7 +19,6 @@
   "konumAliniyor": "Konum alınıyor",
   "yolTarifi": "Yol tarifi",
   "detay": "Detay",
-  "detayYakinda": "Detay ekranı bir sonraki adımda eklenecek.",
   "yolTarifiAcilamadi": "Harita uygulaması açılamadı.",
   "mesafeIcinIzin": "Mesafe için konum izni gerekli",
   "yuruyerek": "yürüyerek",
@@ -103,7 +101,7 @@
     }
   },
   "durumDogrulandi": "Doğrulandı",
-  "durumDogrulandiAciklama": "Biri mescide gidip yerinde doğruladı. Bu, mescidin şu anda açık olduğu anlamına gelmez.",
+  "durumDogrulandiAciklama": "Bu kaydın konumu kontrol edildi ve doğrulandı. Bu, mescidin şu anda açık olduğu anlamına gelmez.",
   "durumInceleniyor": "İnceleniyor",
   "durumInceleniyorAciklama": "Bir kullanıcı bu kaydın hatalı olabileceğini bildirdi. Kayıt silinmedi; hatalı olduğu kesinleşmedi, inceleme sürüyor.",
   "durumHenuzDogrulanmadi": "Henüz doğrulanmadı",
@@ -211,5 +209,56 @@
         "type": "String"
       }
     }
-  }
+  },
+  "suzgecler": "Filtreler",
+  "suzgecTur": "Tür",
+  "suzgecHepsi": "Hepsi",
+  "suzgecYalnizCami": "Yalnızca cami",
+  "suzgecYalnizMescit": "Yalnızca mescit",
+  "suzgecYer": "Bulunduğu yer",
+  "suzgecOlanaklar": "Olanaklar",
+  "suzgecOlanaklarAciklama": "Seçtiklerinin hepsi olan yerler gösterilir.",
+  "suzgecGoster": "Sonuçları göster",
+  "detayBaslik": "Mescit bilgileri",
+  "detayAdres": "Adres",
+  "detayNasilBulunur": "Nasıl bulunur",
+  "detayBina": "Bina",
+  "detayKat": "Kat",
+  "detayTarif": "Tarif",
+  "detayAciklama": "Açıklama",
+  "detayOlanaklar": "Olanaklar",
+  "detayOlanakYok": "Bu kayıt için olanak bilgisi henüz yok.",
+  "ozellikVar": "Var",
+  "ozellikYok": "Yok",
+  "@ozellikDurumu": {
+    "description": "Ekran okuyucu: özellik adı ve var/yok",
+    "placeholders": {
+      "etiket": {
+        "type": "String"
+      },
+      "durum": {
+        "type": "String"
+      }
+    }
+  },
+  "ozellikDurumu": "{etiket}: {durum}",
+  "@durumDogrulandiAciklama": {
+    "description": "Doğrulama yöntemi (harita verisiyle eşleştirme ya da yerinde GPS + fotoğraf) API'de yok; metin ikisini de kapsar. Yöntem eklenince ayrı metinler yazılacak."
+  },
+  "hesabim": "Hesabım",
+  "profilMisafirAciklama": "Haritayı, aramayı ve mescit bilgilerini giriş yapmadan kullanabilirsin. Yeni mescit önermek ya da hatalı kaydı bildirmek için Google hesabınla bir kez giriş yapman yeterli; bir daha sorulmaz.",
+  "googleIleGiris": "Google ile giriş yap",
+  "girisYapiliyor": "Giriş yapılıyor…",
+  "girisKapali": "Bu sürümde giriş henüz açık değil.",
+  "girisHatasi": "Giriş yapılamadı. Lütfen tekrar dene.",
+  "girisYapildiBilgi": "Giriş yapıldı. Bu telefonda tekrar giriş yapman gerekmeyecek.",
+  "cikisYap": "Çıkış yap",
+  "cikisOnayBaslik": "Çıkış yapılsın mı?",
+  "cikisOnayAciklama": "Haritayı kullanmaya devam edebilirsin. Yeniden katkıda bulunmak için tekrar giriş yapman gerekir.",
+  "vazgec": "Vazgeç",
+  "hakkinda": "Hakkında",
+  "osmAtfi": "Konumların bir kısmı OpenStreetMap verisinden üretildi. © OpenStreetMap katkıcıları, ODbL lisansıyla.",
+  "osmLisansi": "OpenStreetMap lisansını aç",
+  "baglantiAcilamadi": "Bağlantı açılamadı.",
+  "katkiGirisGerekli": "Katkıda bulunmak için Google hesabınla bir kez giriş yap. Haritayı giriş yapmadan kullanmaya devam edebilirsin."
 }

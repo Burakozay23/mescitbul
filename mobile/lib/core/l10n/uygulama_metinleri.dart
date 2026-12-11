@@ -136,12 +136,6 @@ abstract class UygulamaMetinleri {
   /// **'Namaz vakitleri bir sonraki aşamalarda eklenecek.'**
   String get namazVakitleriYakinda;
 
-  /// No description provided for @profilYakinda.
-  ///
-  /// In tr, this message translates to:
-  /// **'Giriş ve profil bir sonraki aşamalarda eklenecek.'**
-  String get profilYakinda;
-
   /// No description provided for @katkiBaslik.
   ///
   /// In tr, this message translates to:
@@ -213,12 +207,6 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'Detay'**
   String get detay;
-
-  /// No description provided for @detayYakinda.
-  ///
-  /// In tr, this message translates to:
-  /// **'Detay ekranı bir sonraki adımda eklenecek.'**
-  String get detayYakinda;
 
   /// No description provided for @yolTarifiAcilamadi.
   ///
@@ -454,10 +442,10 @@ abstract class UygulamaMetinleri {
   /// **'Doğrulandı'**
   String get durumDogrulandi;
 
-  /// No description provided for @durumDogrulandiAciklama.
+  /// Doğrulama yöntemi (harita verisiyle eşleştirme ya da yerinde GPS + fotoğraf) API'de yok; metin ikisini de kapsar. Yöntem eklenince ayrı metinler yazılacak.
   ///
   /// In tr, this message translates to:
-  /// **'Biri mescide gidip yerinde doğruladı. Bu, mescidin şu anda açık olduğu anlamına gelmez.'**
+  /// **'Bu kaydın konumu kontrol edildi ve doğrulandı. Bu, mescidin şu anda açık olduğu anlamına gelmez.'**
   String get durumDogrulandiAciklama;
 
   /// No description provided for @durumInceleniyor.
@@ -591,6 +579,228 @@ abstract class UygulamaMetinleri {
   /// In tr, this message translates to:
   /// **'{etiket}, {sayi} etkin'**
   String cipEtkin(String etiket, String sayi);
+
+  /// No description provided for @suzgecler.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtreler'**
+  String get suzgecler;
+
+  /// No description provided for @suzgecTur.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tür'**
+  String get suzgecTur;
+
+  /// No description provided for @suzgecHepsi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsi'**
+  String get suzgecHepsi;
+
+  /// No description provided for @suzgecYalnizCami.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca cami'**
+  String get suzgecYalnizCami;
+
+  /// No description provided for @suzgecYalnizMescit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca mescit'**
+  String get suzgecYalnizMescit;
+
+  /// No description provided for @suzgecYer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bulunduğu yer'**
+  String get suzgecYer;
+
+  /// No description provided for @suzgecOlanaklar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Olanaklar'**
+  String get suzgecOlanaklar;
+
+  /// No description provided for @suzgecOlanaklarAciklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiklerinin hepsi olan yerler gösterilir.'**
+  String get suzgecOlanaklarAciklama;
+
+  /// No description provided for @suzgecGoster.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuçları göster'**
+  String get suzgecGoster;
+
+  /// No description provided for @detayBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mescit bilgileri'**
+  String get detayBaslik;
+
+  /// No description provided for @detayAdres.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres'**
+  String get detayAdres;
+
+  /// No description provided for @detayNasilBulunur.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nasıl bulunur'**
+  String get detayNasilBulunur;
+
+  /// No description provided for @detayBina.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bina'**
+  String get detayBina;
+
+  /// No description provided for @detayKat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kat'**
+  String get detayKat;
+
+  /// No description provided for @detayTarif.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarif'**
+  String get detayTarif;
+
+  /// No description provided for @detayAciklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama'**
+  String get detayAciklama;
+
+  /// No description provided for @detayOlanaklar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Olanaklar'**
+  String get detayOlanaklar;
+
+  /// No description provided for @detayOlanakYok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kayıt için olanak bilgisi henüz yok.'**
+  String get detayOlanakYok;
+
+  /// No description provided for @ozellikVar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Var'**
+  String get ozellikVar;
+
+  /// No description provided for @ozellikYok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yok'**
+  String get ozellikYok;
+
+  /// Ekran okuyucu: özellik adı ve var/yok
+  ///
+  /// In tr, this message translates to:
+  /// **'{etiket}: {durum}'**
+  String ozellikDurumu(String etiket, String durum);
+
+  /// No description provided for @hesabim.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabım'**
+  String get hesabim;
+
+  /// No description provided for @profilMisafirAciklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritayı, aramayı ve mescit bilgilerini giriş yapmadan kullanabilirsin. Yeni mescit önermek ya da hatalı kaydı bildirmek için Google hesabınla bir kez giriş yapman yeterli; bir daha sorulmaz.'**
+  String get profilMisafirAciklama;
+
+  /// No description provided for @googleIleGiris.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google ile giriş yap'**
+  String get googleIleGiris;
+
+  /// No description provided for @girisYapiliyor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yapılıyor…'**
+  String get girisYapiliyor;
+
+  /// No description provided for @girisKapali.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sürümde giriş henüz açık değil.'**
+  String get girisKapali;
+
+  /// No description provided for @girisHatasi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yapılamadı. Lütfen tekrar dene.'**
+  String get girisHatasi;
+
+  /// No description provided for @girisYapildiBilgi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yapıldı. Bu telefonda tekrar giriş yapman gerekmeyecek.'**
+  String get girisYapildiBilgi;
+
+  /// No description provided for @cikisYap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get cikisYap;
+
+  /// No description provided for @cikisOnayBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yapılsın mı?'**
+  String get cikisOnayBaslik;
+
+  /// No description provided for @cikisOnayAciklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritayı kullanmaya devam edebilirsin. Yeniden katkıda bulunmak için tekrar giriş yapman gerekir.'**
+  String get cikisOnayAciklama;
+
+  /// No description provided for @vazgec.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get vazgec;
+
+  /// No description provided for @hakkinda.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get hakkinda;
+
+  /// No description provided for @osmAtfi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumların bir kısmı OpenStreetMap verisinden üretildi. © OpenStreetMap katkıcıları, ODbL lisansıyla.'**
+  String get osmAtfi;
+
+  /// No description provided for @osmLisansi.
+  ///
+  /// In tr, this message translates to:
+  /// **'OpenStreetMap lisansını aç'**
+  String get osmLisansi;
+
+  /// No description provided for @baglantiAcilamadi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı açılamadı.'**
+  String get baglantiAcilamadi;
+
+  /// No description provided for @katkiGirisGerekli.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katkıda bulunmak için Google hesabınla bir kez giriş yap. Haritayı giriş yapmadan kullanmaya devam edebilirsin.'**
+  String get katkiGirisGerekli;
 }
 
 class _UygulamaMetinleriDelegate

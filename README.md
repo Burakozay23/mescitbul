@@ -29,7 +29,7 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 | 2 | Veri entegrasyonu (cami ve mescit verilerinin içe aktarılması) | ✅ Tamamlandı |
 | 3 | Backend çekirdeği (yakındaki mescitler, arama, kullanıcı işlemleri) | ✅ Tamamlandı |
 | 4 | Mobil arayüz: harita ekranı, arama, konum | ✅ Tamamlandı |
-| 5 | Kullanıcı özellikleri: giriş, öneri ve hata bildirimi | 🗓 Planlandı |
+| 5 | Kullanıcı özellikleri: giriş, öneri ve hata bildirimi | 🟡 Sürüyor (detay, süzgeçler ve giriş hazır) |
 | 6 | Yönetim paneli: moderasyon | 🗓 Planlandı |
 | 7 | Namaz vakitleri | 🗓 Planlandı |
 | 8 | Güvenlik ve üretim ortamı | 🗓 Planlandı |
@@ -44,6 +44,10 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 - Konum API'si: yakındakiler (mesafeyle), haritada görünen alan (en fazla 500, köşegen ≤ 50 km),
   Türkçe karakterden bağımsız ve yazım hatasına toleranslı arama, detay, il/ilçe araması,
   tür/tesis/özellik süzgeçleri; hatalar RFC 9457 (`application/problem+json`) biçiminde
+- Google ile giriş: Google kimlik belgesi sunucuda doğrulanır (imza, alıcı, yayıncı, süre);
+  15 dakikalık erişim kartı ve her kullanımda yenilenen 90 günlük yenileme kartı; yenileme
+  kartı yalnızca özetiyle saklanır, eski kart yeniden kullanılırsa o girişin bütün kartları
+  iptal edilir; rol ve hesap durumu her istekte veritabanından okunur
 - Yönetim panelinde sunucu durumu göstergesi
 
 **Mobil uygulama** (Android'de gerçek cihazda denendi)
@@ -54,7 +58,13 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 - Arama: cami, mescit, istasyon ya da semt adı (Türkçe karakter yazmadan da bulur); semt
   seçilince harita o semte sığar; yakındaki metro/Marmaray mescitleri için hızlı aramalar
 - Konum izni yoksa uygulama çalışmaya devam eder; her ağ ekranında yükleniyor/boş/hata hâli
-- Kadınlar bölümü, engelli girişi ve yalnızca mescit süzgeçleri
+- Kadınlar bölümü, engelli girişi ve yalnızca mescit süzgeçleri; tür, olanak ve bulunduğu yer
+  seçimli süzgeç paneli
+- Mescit detay ekranı: adres, nasıl bulunur, olanaklar (var/yok yazılı), doğrulama açıklaması
+- Google ile bir kez giriş: kullanıcı kendisi çıkmadıkça oturum kapanmaz (kartlar sessizce
+  yenilenir, gerekirse Google ile sessizce yeniden girilir); kartlar telefonun şifreli
+  deposunda; giriş yapmadan harita ve arama tamamen kullanılabilir, katkı için giriş istenir
+- Profil ekranında OpenStreetMap atfı
 - Yaşlı kullanıcılar düşünülerek: en az 48 dp dokunma alanları, her düğmede yazılı etiket,
   yüksek kontrast, %200 yazı boyutunda taşma testi
 - Tüm arayüz metinleri tek bir Türkçe sözlük dosyasında (ARB); renk ve ölçüler tasarım
@@ -77,8 +87,8 @@ Veritabanı: PostgreSQL 16 + PostGIS 3.4 (konum sorguları için). Harita: Googl
 Geliştirme veritabanında şu an **2.118** yer haritada görünür durumda (2.081 cami/mescit +
 37 istasyon mescidi).
 
-**Kalite:** backend'de 266 test (birim + gerçek PostGIS'e karşı entegrasyon), ruff ve mypy
-(strict); mobilde 54 widget/birim testi, `flutter analyze` temiz.
+**Kalite:** backend'de 307 test (birim + gerçek PostGIS'e karşı entegrasyon), ruff ve mypy
+(strict); mobilde 88 widget/birim testi, `flutter analyze` temiz.
 
 Harita verisi: © OpenStreetMap katkıcıları (ODbL).
 
@@ -156,6 +166,16 @@ flutter pub get
 flutter test
 flutter run            # bağlı Android cihaz veya emülatör
 ```
+
+Google ile giriş için Google Cloud'da bir Android OAuth istemcisi (paket adı + imza SHA-1) ve
+bir Web OAuth istemcisi gerekir. Web istemcisinin kimliği backend'de `.env` içindeki
+`GOOGLE_ISTEMCI_KIMLIKLERI` değerine yazılır ve uygulamaya derlemede verilir:
+
+```powershell
+flutter run --dart-define=GOOGLE_SUNUCU_ISTEMCI_KIMLIGI=<web-istemci-kimligi>
+```
+
+Verilmezse uygulama giriş yapmadan çalışır; giriş düğmesi "henüz açık değil" der.
 
 ## Güvenlik notları
 

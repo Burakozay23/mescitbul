@@ -4,9 +4,12 @@
     <!-- Yalnızca uygulama açıkken konum; arka plan konumu istenmez -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Otomatik yedek kapalı: oturum kartı telefonun anahtar kasasıyla şifreli saklanır;
+         başka telefona geri yüklenen şifreli veri açılamaz ve hata verir. -->
     <application
         android:label="MescitBul"
         android:name="${applicationName}"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
